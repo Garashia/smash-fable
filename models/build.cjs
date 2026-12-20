@@ -2,6 +2,7 @@
 const fs = require('node:fs'),
   sharp = require('sharp');
 process.chdir(__dirname);
+const { readFaces, drawFace } = require('./smash-faces.cjs');
 const names = [
   'Mage',
   'Knight',
@@ -27,10 +28,10 @@ globalThis.createImageBitmap = async (blob) => {
 };
 const TAU = Math.PI * 2,
   ang = (a) => (a * TAU) / 360;
-const w = 758,
-  h = 764,
-  x0 = 379,
-  y0 = 543;
+const w = 888,
+  h = 872,
+  x0 = 444,
+  y0 = 632;
 let unit = 62;
 let T, loader;
 const { max, min, round, abs, ceil, floor } = Math;
@@ -420,8 +421,9 @@ function position(m, dir, pose, u) {
       ],
       u,
     );
-    leg('r', rA, rB, max(0, 26 * sq - rB * 0.45), 13);
-    leg('l', lA, lB, max(0, 18 * sq - lB * 0.46), 14);
+    const tuck = dir === 2 ? Math.sin(Math.PI * u) ** 4 : 0;
+    leg('r', rA + 9 * tuck, rB - 3 * tuck, max(0, 26 * sq - rB * 0.45), 13);
+    leg('l', lA - 15 * tuck, lB - 15 * tuck, max(0, 18 * sq - lB * 0.46), 14);
     if (dir === 2) {
       yaw = ang(
         curve(
@@ -498,6 +500,9 @@ function draw(m, dir, pose, phase) {
     zbuff = new Float32Array(w * h).fill(-1e4);
   const skin = new T.Vector3();
   let bounds = [1e3, 1e3, 0, 0];
+  const neck = obj.getObjectByName('head');
+  const cel = pose === 'smash' && dir === 2;
+  if (cel) neck.visible = false;
   obj.traverseVisible((o) => {
     if (!o.isMesh) return;
     const g = o.geometry,
@@ -597,6 +602,40 @@ function draw(m, dir, pose, phase) {
       }
     }
   });
+  if (cel) {
+    // Rake light over the costume and jewellery facing the ball.
+    for (let y = 1; y < h - 1; y++)
+      for (let x = 1; x < w - 1; x++) {
+        const off = y * w + x,
+          z = zbuff[off];
+        if (z < -999) continue;
+        const lit = Math.max(z - zbuff[off - w], z - zbuff[off + 1]);
+        const fill = Math.max(z - zbuff[off + w], z - zbuff[off - 1]);
+        const idx = 4 * off;
+        if (lit > unit * 0.03) {
+          pixels[idx] = min(255, round(pixels[idx] * 0.62 + 105));
+          pixels[idx + 1] = min(255, round(pixels[idx + 1] * 0.67 + 73));
+          pixels[idx + 2] = min(255, round(pixels[idx + 2] * 0.7 + 50));
+        } else if (fill > unit * 0.065) {
+          pixels[idx] = min(255, round(pixels[idx] * 0.85 + 26));
+          pixels[idx + 1] = min(255, round(pixels[idx + 1] * 0.81 + 21));
+          pixels[idx + 2] = min(255, round(pixels[idx + 2] * 0.85 + 50));
+        }
+      }
+    neck.visible = true;
+    drawFace({
+      faces: m.faces,
+      phase,
+      neck: neck.getWorldPosition(new T.Vector3()).applyMatrix4(rotation),
+      unit,
+      pixels,
+      zbuff,
+      w,
+      h,
+      x0,
+      y0,
+    });
+  }
   for (let y = 1; y < h - 1; y++)
     for (let x = 1; x < w - 1; x++) {
       const off = y * w + x,
@@ -634,14 +673,16 @@ for (const [name, [clip, len]] of Object.entries(poses)) {
 }
 async function exportAtlas(id) {
   const m = await model(id);
+  m.faces = await readFaces(id);
   const list = [];
   for (let d = 0; d < 3; d++)
     for (const [pose, [_clip, len]] of Object.entries(poses))
       for (let i = 0; i < len; i++) {
+        // The close-up camera is used exclusively for the overhead strike.
+        if (d === 2 && pose !== 'smash') continue;
         unit = 62;
         if (d === 0 && pose === 'idle') unit = 88;
-        if (d === 2 && pose === 'smash') unit = 167;
-        if (d === 2 && (pose === 'idle' || pose === 'swing')) unit = 74;
+        if (d === 2) unit = 196;
         const p = i / (len - (ranges[pose][2] ? 0 : 1));
         const f = draw(m, d, pose, p);
         const [l, t, r, b] = f.bounds;

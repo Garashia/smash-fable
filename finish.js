@@ -297,8 +297,9 @@ function render(S,proj,view){
   const t=S.modeTime,d=p.dir,id=p.hero.id,b=S.ball,colors=palettes[id];
   const nx=x=>d===1?x:1280-x;
   const kJump=smooth(.19,.675,t)*(1-smooth(1.17,1.64,t));
-  const phase=t<.26?.17*smooth(0,.26,t):t<.87?mix(.17,.405,smooth(.26,.876,t))
-    :t<contact?mix(.405,.55,((t-.87)/(contact-.87))**1.65)
+  const phase=t<.26?.17*smooth(0,.26,t):t<.81?mix(.17,.405,smooth(.26,.81,t))
+    :t<.947?mix(.405,.49,smooth(.81,.947,t))
+    :t<contact?mix(.49,.55,((t-.947)/(contact-.947))**2.4)
     :t<release?.55:t<1.32?mix(.55,.75,1-(1-unit((t-release)/.17))**2):mix(.75,1,smooth(1.32,end,t));
   const side=f>.43,dir=side?'right':p.i?'front':'back';
   const base=proj(p.x,p.z),blend=smooth(.14,.99,f);
@@ -312,6 +313,16 @@ function render(S,proj,view){
   const follow=smooth(1.318,end,t);
   c.save();
   if(p.i){c.translate(1280,0);c.scale(-1,1)}
+  // Move in as the illustrated panel leaves. Keep the eyes, string bed
+  // and ball in one camera transform right through contact.
+  const push=smooth(.72,.993,t)*(1-smooth(1.145,1.405,t));
+  c.save();
+  if(push){
+    const zoom=1+.29*push;
+    c.translate(315+110*push,334);
+    c.scale(zoom,zoom);
+    c.translate(-315,-334);
+  }
   if(skyMix){
     c.save();c.globalAlpha=skyMix;
     c.drawImage(sky,-16-t*80-.21*pan,-130+90*kJump,1534,867);
@@ -373,7 +384,8 @@ function render(S,proj,view){
     star(X,Y,R*(2+charge),'#ffffbb');
   }
   tennisBall(X,Y,R,colors[2],true);
-  const v=smooth(.203,.355,t)*(1-smooth(.91,1.027,t));
+  c.restore();
+  const v=smooth(.203,.355,t)*(1-smooth(.765,.923,t));
   if(v>0)signature(p,t,v,colors);
   c.restore();
 }

@@ -2,14 +2,13 @@
 // cropped independently. Frame metadata is [u,v,w,h,offsetX,offsetY,netX,netY,scaleHeight].
 (() => {
   'use strict';
-  const directions={front:0,back:1,right:2};
   const ranges=__poses__;
   const counts=__counts__;
   const heights=__heights__;
   const frames=__frames__;
   const images=heights.map((_,id)=>{
     const image=new Image();
-    image.src='assets/hero'+id+'.webp?v=4';
+    image.src='assets/hero'+id+'.webp?v=5';
     return image;
   });
   const ready=Promise.all(images.map(image=>image.decode()));
@@ -17,7 +16,8 @@
     const [base,n,loops]=ranges[pose]||ranges.idle;
     const s=Math.max(0,Math.min(1,t||0));
     const k=loops?Math.min(n-1,Math.floor(s*n)):Math.round(s*(n-1));
-    return frames[id][(directions[dir]||0)*counts+base+k];
+    if(dir==='right' && pose==='smash')return frames[id][2*counts+k];
+    return frames[id][(dir==='back'?counts:0)+base+k];
   }
   function draw(ctx,id,pose,phase,x,feetY,height,dir='front') {
     const img=images[id];

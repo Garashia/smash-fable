@@ -21,7 +21,9 @@ npm install --no-save --package-lock=false three@0.160.1 sharp@0.35.6
 node build.cjs
 ```
 
-The build automatically transfers the Rogue clips to Ranger’s matching joints using `transfer.cjs`. It renders 1,848 transparent sprites across three viewing angles and generates frame metadata from `runtime.js`. The overhead smash uses 21 frames, with contact at phase 0.55. Each frame stores the center of the racket strings for the impact effects.
+The build automatically transfers the Rogue clips to Ranger’s matching joints using `transfer.cjs`. It renders 1,400 transparent sprites across three viewing angles and generates frame metadata from `runtime.js`. The overhead smash uses 21 frames, with contact at phase 0.55. Each frame stores the center of the racket strings for the impact effects.
+
+The close-up has its own 21 poses, in addition to the 77 front and 77 back frames per athlete. For these close-ups, `smash-faces.cjs` attaches a pixel-art head to the animated neck. Each of `ready.webp`, `strike.webp`, and `through.webp` contains eight 256-pixel cells in roster order. The anchor coordinates and scale in `set` are per pose and per character. A depth test keeps the racket, forearm and costume in the correct order. These three art sheets are build inputs only. The game loads the finished sprites.
 
 To install the result, copy `build/heroes.js` to the game root and all eight `build/assets/hero*.webp` files to the game’s `assets/` directory together. The intermediate Ranger GLB, source packs and Node dependencies are only needed during generation.
 
