@@ -9,7 +9,7 @@
   const frames=__frames__;
   const images=heights.map((_,id)=>{
     const image=new Image();
-    image.src='assets/hero'+id+'.webp?v=3';
+    image.src='assets/hero'+id+'.webp?v=4';
     return image;
   });
   const ready=Promise.all(images.map(image=>image.decode()));

@@ -88,21 +88,15 @@ function fillRoster(){
   });
   for(let i=0;i<2;i++){
     const hero=cast[chosen[i]];
-    $('player'+i).innerHTML='<h3>'+(i?'CPU':'PLAYER')+'</h3><canvas width="400" height="264"></canvas><h4>'+hero.name+'</h4><p>'+hero.job+'</p>'+
+    $('player'+i).innerHTML='<h3>'+(i?'CPU':'PLAYER')+'</h3><canvas width="384" height="346"></canvas><h4>'+hero.name+'</h4><p>'+hero.job+'</p>'+
     ['パワー','速さ','リーチ','回転力'].map((txt,k)=>'<div class="stat">'+txt+'<i style="--v:'+([hero.power,hero.speed,hero.reach,hero.spin][k]*10)+'%"></i></div>').join('');
   }
+  drawRoster();
 }
 function drawRoster(){
   for(let i=0;i<2;i++){
     const c=$('player'+i).querySelector('canvas').getContext('2d');
-    c.clearRect(0,0,400,264);c.save();c.translate(200,242);if(i)c.scale(-1,1);
-    const color=cast[chosen[i]].color;
-    c.fillStyle='#061a30';c.strokeStyle=color;c.lineWidth=2;
-    c.beginPath();c.ellipse(0,0,139,19,0,0,7);c.fill();c.stroke();
-    c.strokeStyle='#fdde8b';c.beginPath();c.ellipse(0,-2,118,13,0,0,7);c.stroke();
-    c.fillStyle=color;
-    for(let j=0;j<22;j++){let u=(uiTime*.48+j*.618)%1;c.globalAlpha=sin(u*PI)*.85;c.fillRect(sin(j*9)*128,-u*176,4,4)}
-    c.globalAlpha=1;Heroes.draw(c,chosen[i],'idle',(uiTime*.95+i*.4)%1,0,-2,209,'front');c.restore();
+    Lineup.draw(c,cast[chosen[i]],i,uiTime);
   }
 }
 let ready=Promise.all([Heroes.ready,Vista.ready]).then(()=>loaded=true);

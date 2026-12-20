@@ -38,7 +38,7 @@
 #menu .plate.sub {font-size:clamp(16px,4.25vw,26px)}
 
 #select {
-  font-size:min(2.45vw,1.3dvh);gap:1.85em;
+  font-size:min(2.45vw,1.27dvh);gap:1.48em;
   padding:var(--safe-top) 0 var(--safe-bottom);
 }
 #select header span {font-size:1em;letter-spacing:.17em}
@@ -48,7 +48,8 @@ h1 {font-size:2.45em}
 }
 .fighter {width:auto;padding:.78em 1.4em 1.15em}
 .fighter canvas {width:100%;height:auto}
-.fighter h4 {font-size:1.95em}
+.fighter h4 {font-size:1.91em}
+.fighter .stat {margin-top:.32em}
 .fighter p,.stat {font-size:1.12em}
 .pick {width:100%;grid-column:1/-1;grid-row:2;padding:1.28em 1.55em}
 #tabs button {font-size:1.55em}

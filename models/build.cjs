@@ -101,10 +101,7 @@ function addRacket(obj, id) {
 async function model(id) {
   const n = names[id],
     buf = fs.readFileSync(modelPath(n));
-  const glb = await loader.parseAsync(
-    buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
-    '',
-  );
+  const glb = await loader.parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
   const obj = glb.scene;
   obj.traverse((o) => {
     if (o.isMesh) o.visible = false;
@@ -120,7 +117,7 @@ async function model(id) {
     b('hips').position.y += 0.371;
     b('spine').position.set(0, 0.16, 0);
     b('chest').position.set(0, 0.32, 0);
-    b('head').position.set(0, 0.289, 0.008);
+    b('head').position.set(0, 0.292, 0.028);
     for (const s of ['l', 'r']) {
       let sign = s === 'l' ? 1 : -1;
       b('upperarm' + s).position.set(sign * 0.199, 0.134, 0);
@@ -284,7 +281,7 @@ function position(m, dir, pose, u) {
     world('hips', euler(0, -18));
     world('spine', euler(7, -12, 1));
     world('chest', euler(10, -17 + 5 * s, 3));
-    world('head', euler(-1 + 2 * s, 3, -3));
+    world('head', euler(-6 + 2 * s, 4, -4));
     leg('l', 32, -6, 0, 17);
     leg('r', -3, -23, 6, 16);
     arm('r', 191 + 3 * s, 107 - 5 * s, -0.46, -0.44);
@@ -299,7 +296,7 @@ function position(m, dir, pose, u) {
     world('hips', euler(6, 20 * s));
     world('spine', euler(16, 0, 4 * k));
     world('chest', euler(27, -27 * s, 5 * k));
-    world('head', euler(4, 3, 1));
+    world('head', euler(-2, 3, 1));
     leg('r', 14 + 49 * s, -42 + 42 * s - 30 * k, 24 - 25 * s, 7);
     leg('l', 14 - 49 * s, -42 - 42 * s + 30 * k, 24 + 25 * s, 7);
     arm('l', 171 - 55 * s, 98 - 49 * s, 0.28, -0.12);
@@ -480,9 +477,13 @@ function position(m, dir, pose, u) {
       .multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(side, axis, normal))),
   );
   obj.userData.drape?.(pose, u);
+  obj.userData.expression?.(pose, u);
   obj.updateMatrixWorld(true);
+  // Match the illustrated proportions but keep the foot pivots fixed.
+  const scale = 0.879;
   return new T.Matrix4()
-    .makeRotationX(pitch)
+    .makeScale(scale, scale, scale)
+    .multiply(new T.Matrix4().makeRotationX(pitch))
     .multiply(new T.Matrix4().makeRotationY(yaw))
     .multiply(center);
 }
@@ -553,19 +554,30 @@ function draw(m, dir, pose, phase) {
       const light =
         ((-0.495 * nx - 0.79 * ny + 0.355 * nz) * Math.sign(nz)) / Math.sqrt(nx * nx + ny * ny + nz * nz);
       const v = glow
-        ? 1.15
-        : light > 0.8
-          ? 1.29
-          : light > 0.4
-            ? 1.1
-            : light > -0.15
-              ? 0.94
-              : light > -0.58
-                ? 0.75
-                : 0.57;
-      const q = (n) => min(255, max(0, round(n / 8) * 8));
+        ? 1.08
+        : o.userData.skin
+          ? light > 0.18
+            ? 1.045
+            : light > -0.33
+              ? 0.955
+              : 0.843
+          : light > 0.8
+            ? 1.29
+            : light > 0.5
+              ? 1.1
+              : light > -0.15
+                ? 0.94
+                : light > -0.58
+                  ? 0.75
+                  : 0.57;
+      const q = (n) => min(255, max(0, round(n / 5) * 5));
+      // Two warm key shades and a cool reflected rim on backlit facets.
+      const rim = !glow && !o.userData.skin && light < -0.63 ? 1 : 0;
       const color =
-        ((q(rr * v + 7) << 24) | (q(gg * v + 2) << 16) | (q(bb * (0.17 + v * 0.78) + 9) << 8) | 255) >>>
+        ((q(rr * v + 6 + rim * 11) << 24) |
+          (q(gg * v + 2 + rim * 12) << 16) |
+          (q(bb * (0.17 + v * 0.78) + 7 + rim * 27) << 8) |
+          255) >>>
         0;
       const dx = vy / den,
         dy = -vx / den,
@@ -594,10 +606,10 @@ function draw(m, dir, pose, phase) {
           fill(pixels, x, y, 0x241333ff);
       } else {
         if (
-          zbuff[off + w] > z + 7 ||
-          zbuff[off - 1] > z + 8 ||
-          zbuff[off + 1] > z + 8 ||
-          zbuff[off - w] > z + 7
+          zbuff[off + w] > z + unit * 0.068 ||
+          zbuff[off - 1] > z + unit * 0.067 ||
+          zbuff[off + 1] > z + unit * 0.067 ||
+          zbuff[off - w] > z + unit * 0.068
         ) {
           const idx = off * 4;
           pixels[idx] = round(pixels[idx] * 0.45 + 10);
@@ -627,20 +639,15 @@ async function exportAtlas(id) {
     for (const [pose, [_clip, len]] of Object.entries(poses))
       for (let i = 0; i < len; i++) {
         unit = 62;
-        if (d === 0 && pose === 'idle') unit = 108;
-        if (d === 2 && pose === 'smash') unit = 155;
+        if (d === 0 && pose === 'idle') unit = 88;
+        if (d === 2 && pose === 'smash') unit = 167;
         if (d === 2 && (pose === 'idle' || pose === 'swing')) unit = 74;
         const p = i / (len - (ranges[pose][2] ? 0 : 1));
         const f = draw(m, d, pose, p);
         const [l, t, r, b] = f.bounds;
-        if (l <= 2 || t <= 2 || b >= h - 2 || r >= w - 2)
-          throw Error([m.n, pose, d, p, f.bounds].join('.'));
+        if (l <= 2 || t <= 2 || b >= h - 2 || r >= w - 2) throw Error([m.n, pose, d, p, f.bounds].join('.'));
         const anchor =
-          pose === 'roll'
-            ? b + 1
-            : pose === 'idle'
-              ? b + 1
-              : y0 + round((d === 1 ? 0.055 : 0.035) * unit);
+          pose === 'roll' ? b + 1 : pose === 'idle' ? b + 1 : y0 + round((d === 1 ? 0.055 : 0.035) * unit);
         const height = round(1.93 * unit);
         const tw = r - l + 3,
           th = b - t + 3;
@@ -716,10 +723,7 @@ function emit(meta) {
     .replace('__poses__', JSON.stringify(ranges))
     .replace('__counts__', stride)
     .replace('__heights__', JSON.stringify(meta.map((m) => m.height)))
-    .replace(
-      '__frames__',
-      '[\n' + meta.map((m) => '    ' + JSON.stringify(m.meta)).join(',\n') + '\n  ]',
-    );
+    .replace('__frames__', '[\n' + meta.map((m) => '    ' + JSON.stringify(m.meta)).join(',\n') + '\n  ]');
   fs.writeFileSync(out + 'heroes.js', code);
 }
 

@@ -6,7 +6,9 @@ module.exports = function buildHead(T, id, obj) {
     V = (...v) => new T.Vector3(...v);
   const root = new T.Group();
   obj.getObjectByName('head').add(root);
-  root.scale.set(0.001075, 0.00116, 0.001065);
+  const bigHat = id === 0 || id === 5;
+  const scale = bigHat || id === 6 ? 0.00185 : 0.00198;
+  root.scale.set(scale, scale * 1.005, scale * 0.962);
   const paints = new Map(),
     gold = 0xffbe38,
     light = 0xffec8a,
@@ -17,15 +19,15 @@ module.exports = function buildHead(T, id, obj) {
     jet = 0x10091d;
   const nonhuman = id >= 5,
     lady = id === 0 || id === 2;
-  const tones = [0xffc4a6, 0xffbe86, 0xffbc8b, 0xda824a, 0xe79458];
+  const tones = [0xffcdbd, 0xffc398, 0xffc3a4, 0xeb965b, 0xe49562];
   const skin = tones[id],
     blush = [0xff816e, 0xdf7341, 0xff856b, 0x923f2c, 0xbb5839][id];
   const hairPalette = [
-    [0x291048, 0x51217c, 0x8f3bb4, 0xda7ff7],
-    [0x95501a, 0xe89926, 0xffcd46, 0xffec8b],
+    [0x290e44, 0x582775, 0x9d4ba6, 0xe989eb],
+    [0x853419, 0xdf8533, 0xffc354, 0xffefbc],
     [0x711625, 0xb52e16, 0xf45818, 0xff9940],
-    [0x411423, 0x6e2415, 0xad4018, 0xf57427],
-    [0x471229, 0x773021, 0xb75720, 0xe48835],
+    [0x3c1325, 0x632b26, 0x96441e, 0xfb9b54],
+    [0x46182a, 0x813229, 0xb25d2b, 0xffae54],
   ];
   const [hd, hair, hl, shine] = hairPalette[id] || [jet, jet, jet, jet];
   const gemstone = [0x11daff, 0x00aeff, 0x95f544, 0xff9128, 0x34fff1, 0xffcb14, 0xff8222, 0x1bffff][id];
@@ -35,6 +37,7 @@ module.exports = function buildHead(T, id, obj) {
     root.add(m);
     m.name = name;
     if (glow) m.userData.glow = true;
+    if (c === skin) m.userData.skin = true;
     return m;
   }
   function surface(c, points, faces, glow = false) {
@@ -133,6 +136,10 @@ module.exports = function buildHead(T, id, obj) {
     gem(light, x, y, z, r, r * 0.36, 7, true);
     gem(0xffffc5, x, y, z + 3, r * 0.3, r * 0.42, 7, true);
   }
+  const brows = [],
+    tresses = [];
+  const call = new T.Group(),
+    smile = new T.Group();
   function human() {
     const width = id === 3 ? 1.06 : 1;
     lathe(
@@ -140,7 +147,7 @@ module.exports = function buildHead(T, id, obj) {
       [
         [-18, 7, 10, 73],
         [-6, 47, 73, 55],
-        [27, lady ? 84 : 98, 107, 36],
+        [27, lady ? 89 : 99, 107, 36],
         [74, 127, 134, 22],
         [130, 142, 151, 7],
         [195, 144, 153, 3],
@@ -156,9 +163,9 @@ module.exports = function buildHead(T, id, obj) {
       ball(blush, 146 * s, 105, 14, 15, 28, 9, -0.34 * s);
     }
     function eye(s) {
-      const iris = [0x8327d5, 0x0476df, 0x4aaf12, 0xa64410, 0x0a9091][id];
-      const ey = 116,
-        H = lady ? 1.24 : id === 3 ? 0.95 : 1.1;
+      const iris = [0x7b10b5, 0x0571cc, 0x589314, 0xe66015, 0x00868c][id];
+      const ey = 119,
+        H = lady ? 1.27 : id === 3 ? 0.77 : id === 4 ? 0.97 : 1.13;
       const z = (x) => 161 - 39 * pow(x * 0.01, 2);
       function p(x, y, extra = 0) {
         return [x * s, ey + y * H, z(x) + extra];
@@ -170,43 +177,64 @@ module.exports = function buildHead(T, id, obj) {
           true,
         );
       }
+      // The lash silhouette, coloured iris, reflected sky and catchlights are
+      // separate surfaces on the curvature of the cheek.
+      const glint = [0xff66fd, 0x50e6fa, 0xcffa34, 0xffb719, 0x67fbd4][id];
+      const arch = lady ? 0 : id === 1 ? 5 : 11;
       paint(
         INK,
         [
-          [16, 12],
-          [44, 29],
-          [83, 29],
-          [111, 35],
-          [89, 7],
-          [78, -15],
-          [47, -18],
-          [27, -14],
+          [13, 7 - arch],
+          [31, 27 - arch],
+          [55, 36],
+          [80, 35],
+          [108, 38],
+          [95, 22],
+          [108, 24],
+          [91, 8],
+          [77, -14],
+          [45, -22],
+          [26, -13],
         ],
         4,
       );
       paint(
-        0xffecd8,
+        0xfff6ee,
         [
-          [24, 6],
-          [47, 17],
-          [82, 16],
-          [78, -8],
-          [66, -15],
-          [43, -14],
+          [20, 4 - arch],
+          [32, 14 - arch],
+          [56, 23],
+          [83, 22],
+          [80, -7],
+          [65, -18],
+          [41, -17],
+          [27, -10],
         ],
-        9,
+        10,
       );
-      ball(0x110a2c, 54 * s, ey + 2 * H, z(54) + 11, 23, 25 * H, 7, 0, true).rotation.y = s * 0.39;
-      ball(iris, 54 * s, ey - 3 * H, z(54) + 15, 18, 19 * H, 8, 0, true).rotation.y = s * 0.39;
-      ball(0x190e29, 54 * s, ey + 6 * H, z(54) + 19, 9, 12 * H, 5, 0, true);
-      ball(0xffffff, 46 * s, ey + 11 * H, z(46) + 23, 9, 9, 5, 0, true);
-      const brow = id === 3 ? 13 : 6;
+      const cx = 54;
+      function lens(c, x, y, r, h, d) {
+        const m = ball(c, x * s, ey + y * H, z(x) + d, r, h * H, 4, 0, true);
+        m.rotation.y = s * 0.395;
+      }
+      lens(0x1d0b29, cx, 0, 24.5, 25, 13);
+      lens(iris, cx, -2, 20, 20, 16);
+      lens(glint, cx, -13, 16, 9, 18);
+      lens(0x190c2d, cx, 6, 11, 14, 21);
+      lens(0xfffcff, cx - s * 11, 10, 7.2, 6.6, 26);
+      lens(0xfffcd6, cx + s * 9, -11, 3.2, 3, 23);
+      const start = root.children.length;
+      const brow = id === 3 ? 14 : id === 4 ? 11 : 6;
       lock(hd, hd, [
-        [14 * s, ey + 34 * H, z(14) + 8, 3],
-        [65 * s, ey + 56 * H, z(65) + 7, brow],
-        [110 * s, ey + 55 * H, z(110) + 6, 1],
+        [12 * s, ey + (36 - arch) * H, z(12) + 7, 2],
+        [59 * s, ey + 56 * H, z(59) + 7, brow],
+        [110 * s, ey + 49 * H, z(110) + 6, 1],
       ]);
-      if (lady) ball(0xfb816c, 82 * s, 74, 129, 18, 7, 4, 0.15 * s, true).rotation.y = s * 0.64;
+      brows.push(...root.children.slice(start));
+      if (lady) {
+        ball(0xfb887a, 82 * s, 74, 129, 18, 6, 4, 0.15 * s, true).rotation.y = s * 0.64;
+        ball(0xffe7d2, 74 * s, 79, 136, 6, 3, 3, 0, true);
+      }
     }
     eye(-1);
     eye(1);
@@ -222,9 +250,9 @@ module.exports = function buildHead(T, id, obj) {
       [2, 77, 177],
       [0, 118, 156],
     ]);
-    const mouth = id === 2 || id === 3;
-    if (mouth) {
-      const w = id === 3 ? 63 : 44;
+    const lipStart = root.children.length;
+    {
+      const w = id === 3 ? 63 : id === 0 ? 37 : 47;
       patch(
         0x6e1930,
         [
@@ -250,18 +278,21 @@ module.exports = function buildHead(T, id, obj) {
         ],
         true,
       );
-      if (id === 2) ball(0xff6462, 0, 21, 149, 19, 7, 3, 0, true);
-    } else
-      chain(
-        0x7e2636,
-        [
-          [-24, 40, 151],
-          [0, 36, 154],
-          [31, 45, 150],
-        ],
-        6,
-        true,
-      );
+      ball(0xff6462, 0, 21, 149, 19, 7, 3, 0, true);
+    }
+    call.add(...root.children.slice(lipStart));
+    chain(
+      0x7e2636,
+      [
+        [-31, 44, 151],
+        [0, 36, 154],
+        [39, 47, 150],
+      ],
+      6,
+      true,
+    );
+    smile.add(...root.children.slice(lipStart));
+    root.add(smile, call);
   }
   function mainHair() {
     lathe(
@@ -287,10 +318,11 @@ module.exports = function buildHead(T, id, obj) {
         q = i % 3,
         k = sin(i * 16.32),
         z0 = long ? -55 : 0;
-      const bottom = long ? -225 + k * 61 : bob ? 13 + k * 28 : 47 + k * 34;
+      const bottom = long ? -228 + k * 69 : bob ? 13 + k * 28 : 47 + k * 34;
       const arc = (long ? -1 : bob ? 1 : 1) * (26 + 13 * k);
       const norm = [sx, 0, sz];
-      const end = long ? 229 : bob ? 190 : 173;
+      const end = long ? 255 : bob ? 190 : 173;
+      const from = root.children.length;
       const path = [
         [sx * 54, 348, -11 + sz * 56, 30],
         [sx * 144, 280, sz * 143 - 16, 56],
@@ -298,7 +330,39 @@ module.exports = function buildHead(T, id, obj) {
         [sx * (end - 17) - arc * sz, bottom + 70, sz * end - 21 + arc * sx + z0, 39],
         [sx * end + sz * arc, bottom, sz * end - 21 - sx * arc + z0, 0],
       ];
+      if (long) {
+        // A wave from the crown to the loose ends, with a separate reflected band.
+        const lateral = 29 + 22 * k;
+        path.splice(
+          3,
+          2,
+          [sx * 202 + 43 * sz, 65, sz * 210 - 37 - 43 * sx, 51],
+          [sx * (227 + 11 * k) - lateral * sz, -57 + 26 * k, sz * 237 - 74 + lateral * sx, 47],
+          [sx * 248 - 23 * sz, bottom + 63, sz * 248 - 98, 39],
+          [sx * (254 + k * 27) + 49 * sz, bottom, sz * 249 - 146 - 49 * sx, 0],
+        );
+      }
+      if (bob) path.splice(3, 1, [sx * 191 + 26 * sz, 64 + 14 * k, sz * 178 - 48, 38]);
       lock(q === 1 ? hd : hair, q === 0 ? hl : hair, path, norm, 0.65);
+      if (long && q !== 1) {
+        lock(
+          hl,
+          shine,
+          [
+            [sx * 172 + 36 * sz, 134, sz * 184 - 24 - 35 * sx, 1],
+            [sx * 222 + 24 * sz, 100 + 11 * k, sz * 228 - 42 - 24 * sx, 13],
+            [sx * 230 + 25 * sz, 73 + 19 * k, sz * 242 - 47 - 32 * sx, 1],
+          ],
+          norm,
+          0.68,
+        );
+      }
+      if (long || bob) {
+        for (const layer of root.children.slice(from)) {
+          const attr = layer.geometry.attributes.position;
+          tresses.push({ attr, original: attr.array.slice(), phase: i * 0.61 });
+        }
+      }
       if (q !== 1)
         lock(
           hl,
@@ -344,7 +408,7 @@ module.exports = function buildHead(T, id, obj) {
           [33, 325, 88, 34],
           [26, 264, 149, 52],
           [1, 194, 175, 37],
-          [-41, 129, 163, 0],
+          [-22, 157, 174, 0],
         ],
         [
           [1, 325, 104, 34],
@@ -356,7 +420,7 @@ module.exports = function buildHead(T, id, obj) {
           [40, 327, 96, 20],
           [73, 264, 149, 40],
           [74, 204, 151, 28],
-          [51, 156, 149, 0],
+          [66, 171, 158, 0],
         ],
         [
           [52, 326, 91, 23],
@@ -385,8 +449,7 @@ module.exports = function buildHead(T, id, obj) {
           [135, 360, 50, 0],
         ]);
       }
-      for (let i = 0; i < fringe.length; i++)
-        lock(i % 3 === 1 ? hl : hair, i % 2 === 1 ? hair : hl, fringe[i]);
+      for (let i = 0; i < fringe.length; i++) lock(i % 3 === 1 ? hl : hair, i % 2 === 1 ? hair : hl, fringe[i]);
       if (bob) {
         lock(hl, shine, [
           [8, 315, 166, 0],
@@ -515,6 +578,10 @@ module.exports = function buildHead(T, id, obj) {
     // An upturned, wave-edged brim with a solid contrasting underside.
     const warp = (p, a, j) => {
       const t = j < 2 ? 0.25 : 1;
+      const edge = j < 2 ? 1 : 0.82;
+      p[0] *= edge;
+      p[2] *= edge;
+      p[1] += 12;
       return [p[0], p[1] + t * (20 * cos(a) + 27 * sin(2 * a + 0.5) + 28 * sin(a + 0.8)), p[2]];
     };
     lathe(
@@ -634,7 +701,7 @@ module.exports = function buildHead(T, id, obj) {
       ]);
       star(s * 165, 308, 99, 23);
       const shift = s === -1 ? -28 : 33;
-      const x = s * 320,
+      const x = s * 254,
         y = 214 + shift,
         z = 163;
       chain(
@@ -960,8 +1027,50 @@ module.exports = function buildHead(T, id, obj) {
       }
     }
   }
-  if (id === 0 || id === 5) wizardHat();
+  if (bigHat) {
+    const from = root.children.length;
+    wizardHat();
+    const cap = new T.Group();
+    cap.add(...root.children.slice(from));
+    cap.scale.y = 0.83;
+    cap.position.y = 48;
+    root.add(cap);
+  }
   if (id === 1) paladin();
   if (id === 6) viking();
   if (id === 7) cowl();
+
+  // Rotate the eyebrows and part the lips for the overhead strike.
+  // Long locks trail behind the moving head, with more lag toward the tips.
+  obj.userData.expression = (pose, u) => {
+    const smash = pose === 'smash';
+    const focus = smash ? Math.max(0, 1 - ((u - 0.48) / 0.32) ** 2) : 0;
+    const exertion = smash && u >= 0.34 && u < 0.69;
+    call.visible =
+      exertion ||
+      pose === 'win' ||
+      (id === 2 && pose === 'taunt') ||
+      (id === 3 && !smash) ||
+      (id === 2 && pose === 'idle');
+    smile.visible = !call.visible;
+    for (const brow of brows) brow.position.y = -focus * 8;
+    const trail = smash ? sin(PI * u) ** 2 : pose === 'run' ? 0.52 : 0;
+    for (const { attr, original, phase } of tresses) {
+      for (let i = 0; i < attr.count; i++) {
+        const j = 3 * i,
+          x = original[j],
+          y = original[j + 1],
+          z = original[j + 2];
+        const q = Math.max(0, (160 - y) / 440);
+        const bend = sin(2 * PI * u - 3 * q + phase) * q;
+        const amount = id === 0 ? 1 : 0.4;
+        attr.setXYZ(
+          i,
+          x + amount * bend * (23 + 47 * trail),
+          y + (95 * trail * q * q + 12 * bend) * amount,
+          z - (q * trail * 150 + 9 * bend) * amount,
+        );
+      }
+    }
+  };
 };

@@ -24,3 +24,7 @@ node build.cjs
 The build automatically transfers the Rogue clips to Ranger’s matching joints using `transfer.cjs`. It renders 1,848 transparent sprites across three viewing angles and generates frame metadata from `runtime.js`. The overhead smash uses 21 frames, with contact at phase 0.55. Each frame stores the center of the racket strings for the impact effects.
 
 To install the result, copy `build/heroes.js` to the game root and all eight `build/assets/hero*.webp` files to the game’s `assets/` directory together. The intermediate Ranger GLB, source packs and Node dependencies are only needed during generation.
+
+## Character selection
+
+The selection stands use separate full-body pixel art. The finished sheet in `../assets/lineup.webp` already contains all eight players. To prepare replacement artwork, arrange transparent square poses in a four-column, two-row PNG in the same order as the portraits. Run `node lineup.cjs path/to/sheet.png` and copy `build/assets/lineup.webp` to the game assets. The converter scales the poses to 320 pixels per cell and uses one palette of 256 colours. Adjust the glint positions in `../lineup.js` if the poses change.

@@ -48,7 +48,9 @@ h1:after,h2:after{transform:scaleX(-1)}
 .fighter{width:21.4em;padding:1.1em 1.55em 1.6em}
 .foe{--tone:var(--pink)}
 .fighter h3{font:800 1.23em Regal,sans-serif;letter-spacing:.14em;color:var(--tone);margin:.05em 0}
-.fighter canvas{width:100%;height:auto;aspect-ratio:400/264;display:block;margin:.1em auto}
+.fighter canvas{width:100%;height:auto;aspect-ratio:384/346;display:block;margin:.1em auto}
+.fighter h3::before,.fighter h3::after{content:"";display:inline-block;vertical-align:middle;width:1.95em;height:.07em;margin:0 .5em;background:linear-gradient(to right,transparent,var(--tone))}
+.fighter h3::after{transform:scaleX(-1)}
 .fighter h4{font:900 2.17em Mincho;margin:0;letter-spacing:.08em}
 .fighter p{font-size:1.04em;color:var(--bright);margin:.08em 0 .68em}
 .stat{display:flex;align-items:center;justify-content:space-between;font-size:1.04em;margin-top:.39em}
