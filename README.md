@@ -67,3 +67,9 @@ HTML、CSS、JavaScriptで動く静的ゲームです。ローカルで試すに
 - `heroes.js` は選手のドット絵を再生します。Kay Lousberg 氏の KayKit Adventurers / Skeletons のCC0モデルから骨格と基本動作を使い、顔、髪、体、衣装、装備、ラケットを新しく造形しました。3Dモデルの生成コードとドット絵への変換手順は [models](models/) にあります。
 - `summons.js` は召喚物と魔法陣、`audio.js` は Web Audio によるオリジナル曲と効果音を担当します。
 - モデルの配布元とフォントのライセンスは [THIRD_PARTY.txt](THIRD_PARTY.txt) に記載しています。
+
+## 制作について / AI-generated project
+
+本プロジェクトは、Garashia の指示に基づき、ChatGPT（OpenAI）が生成・実装しました。
+
+This project was generated and developed by ChatGPT (OpenAI) following Garashia's directions.
