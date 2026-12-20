@@ -1,0 +1,26 @@
+# Rebuilding the Smash Fable players
+
+Kay Lousberg’s [CC0 KayKit](../THIRD_PARTY.txt) rigs and animation clips drive eight original articulated characters. The renderer hides the stock meshes. `heads.cjs` models faces, hair and headgear. `bodies.cjs` models costumes, armor and moving cloth. `build.cjs` adds the rackets, adjusts the proportions and poses the joints for tennis.
+
+## Get the rigs
+
+From this directory, create the three folders below and copy the **animated GLB** files into them. The two version 1.0 archives keep the GLBs under `addons/…/Characters/gltf/`.
+
+| Source | Local folder | Files |
+| --- | --- | --- |
+| [Adventurers 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) | `source/Adventures-1.0/` | `Mage.glb`, `Knight.glb`, `Rogue.glb`, `Barbarian.glb` |
+| [Adventurers 2.0](https://kaylousberg.com/game-assets/characters-adventurers) · [Ranger](https://kitpile.com/en/assets/ranger-20) | `source/Adventurers-2.0/` | `Ranger.glb` |
+| [Skeletons 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0) | `source/Skeletons-1.0/` | `Skeleton_Mage.glb`, `Skeleton_Warrior.glb`, `Skeleton_Rogue.glb` |
+
+## Build
+
+Run these commands here with Node.js 24.
+
+```sh
+npm install --no-save --package-lock=false three@0.160.1 sharp@0.35.6
+node build.cjs
+```
+
+The build automatically transfers the Rogue clips to Ranger’s matching joints using `transfer.cjs`. It renders 1,848 transparent sprites across three viewing angles and generates frame metadata from `runtime.js`. The overhead smash uses 21 frames, with contact at phase 0.55. Each frame stores the center of the racket strings for the impact effects.
+
+To install the result, copy `build/heroes.js` to the game root and all eight `build/assets/hero*.webp` files to the game’s `assets/` directory together. The intermediate Ranger GLB, source packs and Node dependencies are only needed during generation.

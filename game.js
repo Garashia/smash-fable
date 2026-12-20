@@ -4,9 +4,10 @@
 const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)];
 const {min,max,abs,sin,cos,hypot,PI,random,sign}=Math;
 const clamp=(x,l,h)=>min(h,max(l,x));
+const timing={contact:1.04,release:1.15,end:1.72};
 const cast=[
   ['ルナ','星詠みの魔女','星降りの魔球','#c78aff',8,6,7,9],
-  ['レオン','陽光の騎士','聖剣スマッシュ','#4ad3ff',8,8,8,6],
+  ['レオン','陽光の騎士','暁の聖剣','#4ad3ff',8,8,8,6],
   ['フィア','森の盗賊','翠風の一閃','#55ffd3',5,10,6,9],
   ['ガルド','山岳の豪傑','山砕き','#ff7655',10,5,10,5],
   ['カイ','風読みの狩人','蒼天の流星','#4de4f3',7,8,9,6],
@@ -248,11 +249,11 @@ function strike(p,kind){
   const origin=kind==='serve'?{x:p.x+.51*p.dir,z:p.z-.15*p.dir,h:1.46}:{x:s.ball.x,z:s.ball.z,h:max(.92,s.ball.h)};
   if(kind==='smash'){
     origin.h=3.24;origin.z=p.z-p.dir*.55;
-    s.mode='smash';s.modeTime=0;s.clash={p,origin,dest:targetFor(p,kind),struck:false};
+    s.mode='smash';s.modeTime=0;s.clash={p,origin,timing,dest:targetFor(p,kind),struck:false};
     s.trail=[];s.chance=false;if(!p.i)s.smashes++;
     Bard.music('clash');playFX('charge');return;
   }
-  if(kind==='lob')s.lobs++;
+  s.chance=false;if(kind==='lob')s.lobs++;
   s.mode='rally';s.modeTime=0;
   pose(p,'swing',.41);p.poseLeft=.25;p.roll=0;
   fly(p,kind,origin,targetFor(p,kind));playFX(kind);
@@ -272,7 +273,10 @@ function advanceBall(dt){
   }else{
     if(!b.bounces){
       b.bounces=1;
-      burst(b.tx,b.tz,.05,'#ffda89','dust');playFX('bounce');
+      if(b.kind==='smash'){
+        burst(b.tx,b.tz,.05,b.color,'crater');s.shake=.116;
+      }else burst(b.tx,b.tz,.05,'#ffda89','dust');
+      playFX('bounce');
       if(abs(b.tx)>5.65||abs(b.tz)>9){score(1-b.owner);return}
     }
     // Slightly slow the rebound on the near court, preserving the landing mark.
@@ -322,11 +326,11 @@ function update(dt){
   s.bursts=s.bursts.filter(v=>v.age<.54);
   if(s.mode==='smash'){
     const q=s.clash;
-    if(!q.struck&&s.modeTime>=1.28){
-      q.struck=true;playFX('smash');fly(q.p,'smash',q.origin,q.dest);s.shake=.23;
+    if(!q.struck&&s.modeTime>=timing.contact){
+      q.struck=true;playFX('smash');fly(q.p,'smash',q.origin,q.dest);s.shake=.32;
     }
-    if(q.struck&&s.modeTime>1.45)advanceBall(dt*.305);
-    if(s.modeTime>=2.04){
+    if(q.struck&&s.modeTime>timing.release)advanceBall(dt*.315);
+    if(s.modeTime>=timing.end){
       s.mode='rally';s.modeTime=0;s.clash=null;Bard.music('court');
       for(const p of s.ps){p.pose='idle';p.poseLeft=0;p.roll=0}
     }

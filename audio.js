@@ -67,11 +67,11 @@
     osc.connect(envelope(dst,t,d,v,attack,hold));
     osc.start(t);osc.stop(t+d+.012);
   }
-  function air(dst,t,f,end,d,v,attack=.003,q=.86){
+  function air(dst,t,f,end,d,v,attack=.003,q=.86,hold=0){
     const n=ac.createBufferSource(),b=ac.createBiquadFilter();
     n.buffer=noise;n.loop=true;b.type='bandpass';b.Q.value=q;
     b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(end,t+d*.85);
-    n.connect(b);b.connect(envelope(dst,t,d,v,attack,0));
+    n.connect(b);b.connect(envelope(dst,t,d,v,attack,hold));
     n.start(t,Math.random()*.3);n.stop(t+d+.012);
   }
   // Harmonic building blocks. First pitch is the bass, followed by four
@@ -167,19 +167,81 @@
     s.index=(s.index+1)%(n*part.length);
     position[s.name]=s.index;
   }
+  // The score and the drawn breath stop together just before contact. Only
+  // the animation's smash cue can fire the impact, even if a frame is late.
+  function swell(dst,t){
+    const g=gain(dst,0),p=g.gain;
+    p.setValueAtTime(0,t);
+    p.linearRampToValueAtTime(.28,t+.17);
+    p.exponentialRampToValueAtTime(.64,t+.61);
+    p.linearRampToValueAtTime(1,t+.865);
+    p.linearRampToValueAtTime(0,t+.925);
+    return g;
+  }
   function clash({mid,left,right},t){
-    for(let i=0;i<10;i++){
-      const when=t+.19*i-.006*i*i;
-      const key=[50,57,62,66,69,74,76,78,81,86][i];
-      tone(i%2?left:right,when,'lute',hz(key),.51,.12+i*.009);
-      tone(mid,when,'triangle',104+i*10,.17,.155,.005,0,59);
-    }
-    [38,45,50,54,57].forEach((key,i)=>{
-      tone(mid,t+.02*i,'horn',hz(key),1.44,.09,.36,.88);
-      tone(i%2?left:right,t+1.35,'horn',hz(key+12),.62,.13,.018,.47);
+    const strings=swell(left,t),brass=swell(right,t),pulse=swell(mid,t);
+    tone(strings,t,'cello',73.42,1,.18,.04,.95);
+    tone(strings,t,'cello',146.1,1,.112,.11,.95,147.4);
+    tone(brass,t+.1,'horn',110,.91,.119,.16,.92);
+    tone(brass,t+.24,'horn',220,.76,.09,.21,.92);
+    // Accelerando from low strings to the suspended upper ninth.
+    [50,57,62,64,69,74,76,81].forEach((n,i)=>{
+      const a=t+.142+.154*i-.0076*i*i;
+      tone(pulse,a,'lute',hz(n),.31,.14,.005);
+      tone(pulse,a,'triangle',119+.9*i,.15,.152,.003,0,52);
     });
-    air(mid,t+1.35,5000,1200,.55,.135);
-    tone(mid,t+1.35,'sine',137,.49,.24,.006,0,40);
+  }
+  function charge({mid,left,right},t){
+    const low=swell(mid,t),inward=swell(left,t),breath=swell(right,t);
+    // A low intake, then two narrowing bands of wind and a rising overtone.
+    tone(mid,t,'sine',126,.39,.24,.012,0,43);
+    air(mid,t,1720,315,.41,.21,.017);
+    tone(low,t,'sine',44,.99,.206,.016,.96,72);
+    tone(low,t+.13,'cello',84,.85,.087,.13,.94,218);
+    air(inward,t+.025,420,1570,.97,.265,.17,1.7,.95);
+    air(breath,t+.15,3410,920,.85,.137,.2,1.26,.94);
+    air(breath,t+.62,650,6200,.36,.165,.09,.75,.89);
+    tone(inward,t+.32,'pipe',292,.67,.057,.13,.94,878);
+  }
+  // A very fast pitch drop provides the punch. The slower tail resonates
+  // beneath it, while the cello's upper harmonics carry on phone speakers.
+  function slam(dst,t){
+    const osc=ac.createOscillator(),f=osc.frequency;
+    osc.setPeriodicWave(waves.cello);
+    f.setValueAtTime(228,t);
+    f.exponentialRampToValueAtTime(83,t+.027);
+    f.exponentialRampToValueAtTime(51,t+.117);
+    f.exponentialRampToValueAtTime(39,t+.49);
+    const body=gain(dst,0),a=body.gain;
+    a.setValueAtTime(0,t);
+    a.linearRampToValueAtTime(.74,t+.004);
+    a.exponentialRampToValueAtTime(.39,t+.094);
+    a.exponentialRampToValueAtTime(.27,t+.175);
+    a.exponentialRampToValueAtTime(.00003,t+.59);
+    osc.connect(body);osc.start(t);osc.stop(t+.6);
+  }
+  function smash(t){
+    // Separate gain staging leaves headroom when the snap and bass coincide.
+    const {mid,left,right}=bus(.6);
+    // Racket bite, splintered string transients and the low body are one hit.
+    slam(mid,t);
+    tone(mid,t,'triangle',641,.095,.26,.001,0,116);
+    tone(left,t+.006,'lute',217,.22,.146,.002,0,105);
+    air(mid,t,5300,740,.115,.49,.001,.66);
+    air(right,t+.014,1510,446,.152,.35,.001,.7);
+    air(left,t+.033,2610,630,.124,.25,.002,.95);
+    // The ball hangs for 110 ms. Its release splits the stereo field with
+    // a sharp whip, a second pressure wave and a short, ringing D–A fifth.
+    const r=t+.11;
+    air(mid,r-.026,680,6200,.035,.24,.009,.82,.79);
+    air(mid,r,6980,1240,.092,.462,.001,.6);
+    tone(mid,r,'triangle',1330,.062,.136,.001,0,225);
+    tone(mid,r+.002,'sine',146,.32,.284,.006,0,49);
+    air(left,r+.007,3260,334,.456,.285,.013,.79,.36);
+    air(right,r+.026,2160,251,.48,.29,.018,.83,.39);
+    tone(left,r+.021,'bell',587.33,.54,.064,.009);
+    tone(right,r+.046,'bell',880,.53,.052,.007);
+    tone(mid,r+.032,'horn',146.83,.53,.13,.019,.38);
   }
   function schedule(){
     if(!live||live.name==='clash'||ac.state!=='running')return;
@@ -202,7 +264,7 @@
     }
     if(name==='off')return;
     live={name,out:bus(0),unit:name==='select'?60/228:60/288,index:position[name]||0,next:now+.015};
-    live.out.mid.gain.setTargetAtTime(name==='clash'?.68:.54,now,.025);
+    live.out.mid.gain.setTargetAtTime(name==='clash'?.56:.54,now,.025);
     if(name==='clash')clash(live.out,live.next);
     else {schedule();clock=setInterval(schedule,55);}
   }
@@ -284,17 +346,10 @@
       case 'taunt':
         flourish([74,76,74,81],.082,.102);break;
       case 'charge':
-        air(mid,t,341,4480,1.08,.201,.36);
-        tone(left,t,'sine',92,1.01,.17,.25,.56,518);
-        tone(right,t+.03,'sine',95,1.02,.081,.23,.54,541);break;
+        charge(live?.name==='clash'?live.out:effects,t);break;
       case 'smash':
-        strike(247,1.13);
-        tone(mid,t+.016,'sine',145,.74,.385,.006,0,39);
-        air(mid,t,5220,182,.85,.31,.012);
-        air(left,t+.07,1590,533,.62,.2,.018);
-        air(right,t+.11,1690,409,.61,.193,.022);
-        [74,81,86].forEach((k,i)=>tone(mid,t+.046*i,'bell',hz(k),.89,.098));
-        break;
+        if(live?.name==='clash')live.out.mid.gain.setTargetAtTime(0,t,.005);
+        smash(t);break;
       case 'point':
         flourish([74,78,81],.091,.138);break;
       case 'lost':

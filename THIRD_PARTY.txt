@@ -8,8 +8,9 @@ KayKit by Kay Lousberg
 Creative Commons CC0 1.0 Universal
 https://creativecommons.org/publicdomain/zero/1.0/
 
-The eight player sprite sheets were rendered from the following models.
-The game adds tennis rackets, costume details and custom tennis motions.
+The following models supply the articulated rigs and base motion data.
+The new player sprites use custom modeled heads, clothing, armor, bodies
+and tennis rackets, plus custom tennis poses and overhead choreography.
 
 KayKit Adventurers 1.0
   hero0.webp  Mage
@@ -32,8 +33,11 @@ KayKit Skeletons 1.0
 Fonts
 -----
 
-All three fonts below are distributed under the SIL Open Font License 1.1.
+All four fonts below are distributed under the SIL Open Font License 1.1.
 The shared license text follows the individual notices.
+
+Yuji Boku  |  assets/ink.woff  |  @fontsource/yuji-boku
+Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
 
 Cinzel  |  assets/cinzel.woff2  |  @fontsource/cinzel
 Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
