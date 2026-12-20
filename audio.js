@@ -1,0 +1,318 @@
+// Smash Fable • original chamber score and court sounds, synthesized locally.
+(() => {
+  'use strict';
+  let ac, master, effects, noise, waves;
+  let requested='off', muted=false, live=null, clock=null;
+  const position={select:0,court:0}, played=Object.create(null);
+  const cooldown={tick:.055,step:.23,hit:.055,bounce:.07,roll:.11,charge:.25,smash:.19};
+  const hz=n=>440*2**((n-69)/12);
+  function gain(dst,level=1){
+    const g=ac.createGain();g.gain.value=level;g.connect(dst);return g;
+  }
+  function bus(volume){
+    const mid=gain(master,volume);
+    function pan(x){
+      if(!ac.createStereoPanner)return mid;
+      const p=ac.createStereoPanner();p.pan.value=x;p.connect(mid);return p;
+    }
+    return {mid,left:pan(-.42),right:pan(.42)};
+  }
+  function wave(a){
+    return ac.createPeriodicWave(new Float32Array(a.length+1),new Float32Array([0,...a]));
+  }
+  function init(){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    if(!ac){
+      try{ac=new Audio({latencyHint:'interactive'});}catch{return;}
+      const peak=ac.createDynamicsCompressor();
+      peak.threshold.value=-13;peak.knee.value=10;peak.ratio.value=3;
+      peak.attack.value=.003;peak.release.value=.13;peak.connect(ac.destination);
+      master=gain(peak,muted?0:.85);effects=bus(.82);
+      noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+      const a=noise.getChannelData(0);
+      for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+      waves={
+        lute:wave([1,.54,.33,.05,.14,.06,.09,.07,.04,.02,.026]),
+        pipe:wave([1,.135,.097,.06,.023,.019,.014]),
+        horn:wave([1,.615,.355,.21,.124,.08,.047,.028]),
+        cello:wave([1,.41,.315,.145,.11,.06,.031,.021,.003]),
+        bell:wave([1,.34,.008,.16,.018,.07,.011,.034])
+      };
+      ac.onstatechange=sync;
+    }
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    sync();
+  }
+  function envelope(dst,t,d,v,attack,hold){
+    const g=gain(dst,0),p=g.gain;
+    p.setValueAtTime(0,t);
+    p.linearRampToValueAtTime(v,t+Math.min(d*.35,attack));
+    if(hold>.35)p.linearRampToValueAtTime(v*.81,t+hold*d);
+    p.exponentialRampToValueAtTime(.00003,t+d);
+    p.linearRampToValueAtTime(0,t+d+.008);
+    return g;
+  }
+  function tone(dst,t,w,f,d,v,attack=.004,hold=0,end=f){
+    const osc=ac.createOscillator();
+    if(waves[w])osc.setPeriodicWave(waves[w]);else osc.type=w;
+    osc.frequency.setValueAtTime(f,t);
+    if(f!==end)osc.frequency.exponentialRampToValueAtTime(end,t+d*.8);
+    if(w==='pipe'&&d>.32){
+      osc.detune.setValueAtTime(-14,t);
+      osc.detune.linearRampToValueAtTime(0,t+.043);
+      for(let k=0;k*.092<d-.18;k++)
+        osc.detune.linearRampToValueAtTime(k%2?-6:6,t+.18+k*.092);
+    }
+    osc.connect(envelope(dst,t,d,v,attack,hold));
+    osc.start(t);osc.stop(t+d+.012);
+  }
+  function air(dst,t,f,end,d,v,attack=.003,q=.86){
+    const n=ac.createBufferSource(),b=ac.createBiquadFilter();
+    n.buffer=noise;n.loop=true;b.type='bandpass';b.Q.value=q;
+    b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(end,t+d*.85);
+    n.connect(b);b.connect(envelope(dst,t,d,v,attack,0));
+    n.start(t,Math.random()*.3);n.stop(t+d+.012);
+  }
+  // Harmonic building blocks. First pitch is the bass, followed by four
+  // playable string courses. Melodies use zero to hold, -1 for a rest.
+  const G=[43,55,59,62,67],D=[38,54,57,62,66],Em=[40,52,55,59,64],
+    C=[36,52,55,60,64],Am=[45,57,60,64,69],Bm=[47,54,59,62,66],
+    A=[45,52,57,61,64],B=[47,54,59,63,66],Fs=[42,54,57,61,66],
+    G6=[47,55,59,62,67],D6=[42,54,57,62,69],Cs=[37,52,57,61,64];
+  // The orchard, 6/8. A wooden flute answers a plucked bass and harp.
+  const orchard=[
+    [G, 74,0,71, 69,0,67], [D6,69,0,0, -1,66,69],
+    [Em,71,0,76, 74,0,71], [C, 72,0,0, 67,0,-1],
+    [Am,69,0,72, 76,0,79], [Bm,78,0,74, 71,0,69],
+    [C, 67,0,69, 71,0,72], [D, 69,0,0, -1,71,72],
+    [G, 74,0,79, 78,0,74], [D6,76,0,74, 69,0,-1],
+    [Em,71,0,74, 76,0,71], [Bm,74,0,0, -1,0,67],
+    [C, 72,0,76, 74,0,72], [G6,71,0,0, 67,0,64],
+    [Am,69,0,64, 67,0,69], [D, 66,0,0, 62,0,-1],
+    [Em,64,0,67, 71,0,74], [Bm,78,0,0, 74,0,71],
+    [C, 76,0,74, 72,0,67], [G, 71,0,0, -1,0,69],
+    [Am,72,0,76, 79,0,76], [Em,74,0,71, 67,0,69],
+    [C, 67,0,64, 60,0,64], [D, 66,0,0, 69,0,72],
+    [G, 71,0,74, 79,0,78], [D, 74,0,69, 66,0,69],
+    [Em,71,0,76, 74,0,71], [Bm,66,0,0, -1,0,62],
+    [C, 64,0,67, 72,0,71], [D, 69,0,0, 74,0,66],
+    [G, 67,0,0, 0,0,0], [G, -1,0,0, -1,0,71]
+  ];
+  // The tournament, 4/4. Syncopated folk dance in D, with a minor bridge.
+  const rally=[
+    [D,74,0,69,74, 78,0,76,74], [A,73,0,0,69, -1,73,76,0],
+    [Bm,71,0,74,0, 78,0,81,0], [G,79,0,0,76, 74,0,-1,0],
+    [D6,69,0,74,76, 78,0,74,0], [G,71,0,74,0, 79,0,78,76],
+    [Em,76,0,71,74, 76,0,79,0], [A,76,0,0,0, -1,0,69,73],
+    [D,74,0,69,74, 78,0,81,0], [Cs,76,0,73,0, -1,76,81,0],
+    [Bm,78,0,76,74, 71,0,69,0], [Fs,66,0,0,0, -1,0,66,69],
+    [G,71,0,74,0, 79,0,78,74], [A,76,0,0,73, 69,0,73,0],
+    [D,74,0,78,76, 74,0,69,0], [D,-1,0,0,0, -1,69,71,74],
+    [Em,76,0,0,0, 71,0,67,69], [Bm,71,0,0,74, -1,78,76,74],
+    [C,72,0,0,0, 76,0,72,71], [G,67,0,0,0, -1,0,67,69],
+    [Am,72,0,76,0, 79,0,76,0], [Em,74,0,71,0, -1,0,67,64],
+    [B,66,0,71,69, 66,0,63,0], [Em,64,0,0,0, -1,0,66,67],
+    [G,71,0,0,74, 79,0,78,76], [D6,74,0,69,0, 66,0,-1,69],
+    [Em,71,0,74,0, 76,0,79,0], [A,81,0,0,0, -1,0,76,0],
+    [Bm,78,0,76,74, 71,0,74,0], [G,79,0,78,76, 74,0,71,0],
+    [A,69,0,73,0, 76,0,73,0], [D,74,0,0,0, -1,0,69,0]
+  ];
+  function beat(s,t){
+    const fast=s.name==='court', part=fast?rally:orchard;
+    const n=fast?8:6, bar=Math.floor(s.index/n),j=s.index%n;
+    const notes=part[bar],h=notes[0],key=notes[j+1],u=s.unit;
+    const {mid,left,right}=s.out;
+    if(key>0){
+      let span=1;
+      while(notes[j+1+span]===0)span++;
+      const long=span>1;
+      const dur=span*u*(long?.98:.91)+.095;
+      const bridge=bar>=16&&bar<24;
+      tone(mid,t,fast&&!bridge?'horn':'pipe',hz(key),dur,fast&&!bridge?.102:.092,
+        fast?.016:.034,long?.74:.55);
+      if(long)tone(right,t+.012,'pipe',hz(key-12),dur,.041,.043,.69);
+      if((!fast||bridge)&&j===0)air(left,t,1550,2430,.23,.016,.025);
+    }
+    if(!fast){
+      const hand=(j+bar)%2?right:left;
+      const pick=(bar%4===3?[1,3,4,3,2,3]:[1,2,3,4,3,2])[j];
+      tone(hand,t,'lute',hz(h[pick]),.93,j%3===0?.102:.074);
+      if(j===0||j===3){
+        tone(mid,t,'cello',hz(j?h[1]-12:h[0]),.99,.118,.028,.42);
+        if(!j&&bar>=8)tone(left,t,'pipe',hz(h[2]),u*5.88,.035,.19,.68);
+      }
+      if(bar%4===3&&j>2)tone(right,t,'bell',hz(h[j-1]+12),.96,.043,.008);
+    }else{
+      const bass=[h[0],h[0]+7,h[0]+12,h[0]+7][j>>1];
+      if(!(j%2)){
+        tone(mid,t,'cello',hz(bass),.43,.16,.008);
+        if(j%4===0)tone(mid,t,'sine',146,.27,.22,.004,0,46);
+        else {
+          air(mid,t,2600,780,.21,.098);
+          tone(mid,t,'triangle',213,.14,.106,.005,0,143);
+        }
+      }else{
+        const pick=j===3?3:2;
+        tone(left,t,'lute',hz(h[pick]),.47,.093);
+        tone(right,t+.012,'lute',hz(h[pick+1]),.43,.077);
+      }
+      air(right,t,6800,4600,j%2?.1:.063,j%2?.044:.025);
+      if(bar%4===3&&j>=5){
+        const f=[217,178,143][j-5];
+        tone(left,t,'triangle',f,.19,.111,.004,0,f*.67);
+        air(left,t,1800,600,.13,.055);
+      }
+    }
+    s.index=(s.index+1)%(n*part.length);
+    position[s.name]=s.index;
+  }
+  function clash({mid,left,right},t){
+    for(let i=0;i<10;i++){
+      const when=t+.19*i-.006*i*i;
+      const key=[50,57,62,66,69,74,76,78,81,86][i];
+      tone(i%2?left:right,when,'lute',hz(key),.51,.12+i*.009);
+      tone(mid,when,'triangle',104+i*10,.17,.155,.005,0,59);
+    }
+    [38,45,50,54,57].forEach((key,i)=>{
+      tone(mid,t+.02*i,'horn',hz(key),1.44,.09,.36,.88);
+      tone(i%2?left:right,t+1.35,'horn',hz(key+12),.62,.13,.018,.47);
+    });
+    air(mid,t+1.35,5000,1200,.55,.135);
+    tone(mid,t+1.35,'sine',137,.49,.24,.006,0,40);
+  }
+  function schedule(){
+    if(!live||live.name==='clash'||ac.state!=='running')return;
+    const now=ac.currentTime;
+    if(live.next<now)live.next=now+.009;
+    while(live.next<now+.135){
+      beat(live,live.next);
+      live.next+=live.unit;
+    }
+  }
+  function sync(){
+    if(!ac)return;
+    const name=muted||ac.state!=='running'?'off':requested;
+    if(live?.name===name)return;
+    const now=ac.currentTime;
+    if(live){
+      const g=live.out.mid.gain;
+      g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.02);
+      clearInterval(clock);clock=null;live=null;
+    }
+    if(name==='off')return;
+    live={name,out:bus(0),unit:name==='select'?60/228:60/288,index:position[name]||0,next:now+.015};
+    live.out.mid.gain.setTargetAtTime(name==='clash'?.68:.54,now,.025);
+    if(name==='clash')clash(live.out,live.next);
+    else {schedule();clock=setInterval(schedule,55);}
+  }
+  function music(name){
+    if(!['off','court','select','clash'].includes(name))return;
+    requested=name;sync();
+  }
+  function mute(value){
+    muted=Boolean(value);
+    if(!ac)return;
+    master.gain.setTargetAtTime(muted?0:.85,ac.currentTime,.007);
+    sync();
+  }
+  function play(name){
+    if(!ac||muted)return;
+    const t=ac.currentTime+.006;
+    if(t-played[name]<cooldown[name])return;
+    played[name]=t;
+    const {mid,left,right}=effects;
+    function flourish(notes,gap,volume=.14){
+      notes.forEach((key,i)=>{
+        const when=t+gap*i,final=i===notes.length-1;
+        tone(i%2?left:right,when,'bell',hz(key),final?.98:.53,volume);
+        tone(mid,when,'pipe',hz(key-12),final?.63:gap+.14,volume*.66,.022,.42);
+      });
+    }
+    // Layer the string bed, a short wooden impulse and the rush of the swing.
+    function strike(f,force){
+      const offset=1+Math.random()*.035;
+      air(mid,t,1710,7680,.084,.29*force);
+      tone(mid,t,'triangle',f*offset,.18,.44*force,.002,0,f*.44);
+      tone(left,t+.003,'sine',f*2.28,.136,.19*force,.002,0,f*1.07);
+      tone(right,t+.008,'lute',f*.75,.23,.19*force);
+      air(mid,t+.01,970,420,.29,.135*force,.011);
+    }
+    switch(name){
+      case 'tick':
+        tone(mid,t,'pipe',784,.105,.105,.003,0,925);break;
+      case 'select':
+        flourish([74,81],.067,.113);break;
+      case 'start':
+        flourish([62,66,69,74,81],.102);
+        tone(mid,t,'cello',147,.52,.26);break;
+      case 'hit':
+        strike(348,1.42);break;
+      case 'serve':
+        strike(303,1.45);
+        air(right,t,740,2300,.29,.167,.026);break;
+      case 'lob':
+        strike(411,1.24);
+        tone(right,t+.027,'pipe',381,.37,.103,.035,.52,897);
+        air(left,t,1620,4100,.28,.111,.017);break;
+      case 'bounce': {
+        const f=213+Math.random()*18;
+        tone(mid,t,'sine',f,.148,.36,.002,0,f*.53);
+        tone(mid,t,'triangle',f*1.88,.087,.137,.002,0,f);
+        air(mid,t,2010,360,.088,.212);break;
+      }
+      case 'net':
+        for(let i=0;i<5;i++){
+          air(i%2?left:right,t+i*.033,2700-i*240,500,.093,.165-i*.019);
+          tone(mid,t+i*.033,'triangle',223-i*24,.098,.153-i*.021,.004,0,82);
+        }
+        break;
+      case 'roll':
+        air(left,t,530,3100,.36,.212,.084);
+        air(right,t+.095,3240,390,.37,.19,.056);
+        tone(mid,t+.215,'triangle',148,.19,.146,.012,0,62);break;
+      case 'summon':
+        air(mid,t,236,3290,1.21,.13,.31);
+        [50,57,62,65,71,74,81,86].forEach((k,i)=>{
+          tone(i%2?right:left,t+.069*i,'bell',hz(k),1.32,.085,.022);
+        });
+        tone(mid,t+.52,'cello',73,1.07,.22,.016,0,55);
+        tone(mid,t+.52,'sine',121,.57,.235,.009,0,43);break;
+      case 'step':
+        tone(mid,t,'sine',106,.242,.152,.006,0,40);
+        air(mid,t,515,216,.194,.124);break;
+      case 'taunt':
+        flourish([74,76,74,81],.082,.102);break;
+      case 'charge':
+        air(mid,t,341,4480,1.08,.201,.36);
+        tone(left,t,'sine',92,1.01,.17,.25,.56,518);
+        tone(right,t+.03,'sine',95,1.02,.081,.23,.54,541);break;
+      case 'smash':
+        strike(247,1.13);
+        tone(mid,t+.016,'sine',145,.74,.385,.006,0,39);
+        air(mid,t,5220,182,.85,.31,.012);
+        air(left,t+.07,1590,533,.62,.2,.018);
+        air(right,t+.11,1690,409,.61,.193,.022);
+        [74,81,86].forEach((k,i)=>tone(mid,t+.046*i,'bell',hz(k),.89,.098));
+        break;
+      case 'point':
+        flourish([74,78,81],.091,.138);break;
+      case 'lost':
+        tone(mid,t,'lute',330,.35,.237);
+        tone(mid,t+.125,'lute',247,.57,.22);break;
+      case 'win':
+        flourish([62,69,74,78,76,78,81,86],.135,.148);
+        [50,54,57,62].forEach((k,i)=>{
+          tone(mid,t+.12*i,'horn',hz(k),.62,.13,.036,.61);
+          tone(i%2?left:right,t+.945,'horn',hz(k),1.23,.14,.021,.56);
+        });
+        air(mid,t+.945,5860,2600,1.17,.154);
+        break;
+      case 'lose':
+        flourish([71,69,66,62,59],.18,.11);
+        [47,54,62].forEach((k,i)=>tone(mid,t+.69+.05*i,'cello',hz(k),1.12,.125,.068,.54));
+        break;
+    }
+  }
+  window.Bard={init,mute,music,play};
+})();

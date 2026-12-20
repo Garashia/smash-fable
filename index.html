@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d2039">
+<title>SMASH FABLE ｜ スマッシュ・フェイブル</title>
+<meta name="description" content="ロブを追い、空へ跳べ。8人の冒険者たちが挑む、魔法とラケットのファンタジーテニス。">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portrait.css" media="(max-aspect-ratio: 6/5)">
+<link rel="preload" href="assets/title.webp" as="image">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<defs>
+<symbol id="speaker" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M3 11H9L17 4V28L9 21H3Z"/><path d="M21 10Q26 16 21 22M25 5Q34 16 25 27"/></symbol>
+<symbol id="quiet" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M3 11H9L17 4V28L9 21H3Z"/><path d="m21 12 8 8m0-8-8 8"/></symbol>
+<symbol id="expand" viewBox="0 0 32 32"><path d="M5 12V5H12M20 5H27V12M27 20V27H20M12 27H5V20"/></symbol>
+<symbol id="contract" viewBox="0 0 32 32"><path d="M12 5V12H5M27 12H20V5M20 27V20H27M5 20H12V27"/></symbol>
+<symbol id="book" viewBox="0 0 32 32"><path d="M16 8Q11 4 3 6V25Q11 23 16 27Q21 23 29 25V6Q21 4 16 8V27M7 11L12 12M7 15L12 16M20 12L25 11M20 16L25 15"/></symbol>
+<symbol id="pause" viewBox="0 0 32 32"><path d="M10 6V26M22 6V26" stroke-width="6" stroke-linecap="butt"/></symbol>
+<symbol id="return" viewBox="0 0 32 32"><path d="M13 5L3 16 13 27M4 16H29"/></symbol>
+<symbol id="racket" viewBox="0 0 32 32"><g transform="rotate(42,16,16)"><ellipse cx="16" cy="11" rx="8" ry="10"/><path d="M13 21L16 25 19 21M16 24V32" stroke-width="3"/><path d="M12 4V18M16 1V21M20 4V18M9 7H23M9 11H23M9 15H23" stroke-width="1"/></g></symbol>
+<symbol id="gem" viewBox="0 0 40 36"><path fill="#ffe090" stroke="none" d="M20 0L25 13L40 18L25 23L20 36L15 23L0 18L15 13Z"/><path d="M20 7L25 18L20 29L15 18Z" stroke="none" fill="white"/></symbol>
+</defs></svg>
+<main id="game" data-state="title">
+<div id="backdrop"></div>
+<section id="title" aria-label="SMASH FABLE">
+<div id="cover"></div><div class="sparks" id="sparks"></div>
+<div id="menu">
+<button id="start" class="plate primary"><span>試合をはじめる</span></button>
+<button id="how" class="plate sub"><span><svg><use href="#book"/></svg>遊び方</span></button>
+</div>
+</section>
+<section id="select" hidden aria-label="選手選択">
+<header><span>Character Select</span><h1>選手選択</h1></header>
+<div class="lineup">
+<div id="player0" class="fighter"></div>
+<div class="pick">
+<div id="tabs"><button data-tab="0">あなた</button><button data-tab="1">対戦相手</button></div>
+<div id="roster"></div>
+<div id="difficulty"><span>CPUの強さ</span><div><button data-level="0">やさしい</button><button data-level="1">ふつう</button><button data-level="2">強い</button></div></div>
+</div>
+<div id="player1" class="fighter foe"></div>
+</div>
+<button id="play" class="plate primary"><span><svg><use href="#racket"/></svg>試合開始</span></button>
+</section>
+<section id="match" hidden aria-label="テニスコート">
+<canvas id="screen" width="1280" height="720" aria-label="テニスの試合"></canvas>
+<div id="hud">
+<div id="score"></div>
+<div id="prompt" hidden></div>
+<div id="tips">
+<div><kbd>WASD</kbd>移動</div><div><kbd>Space</kbd>打つ</div><div><kbd>K</kbd>ロブ</div>
+<div id="rolling"><i></i><kbd>Shift</kbd>ローリング</div><div id="appeal"><i></i><kbd>E</kbd><span>召喚</span></div>
+</div>
+<div id="pad"><div id="joy"><i></i></div><button data-ctrl="roll">回転</button><button data-ctrl="lob">ロブ</button><button data-ctrl="special">召喚</button><button data-ctrl="hit">打つ</button></div>
+</div>
+</section>
+<div class="toolbar">
+<button id="audio" class="round" aria-label="音を消す" title="音声切替"><svg><use href="#speaker"/></svg></button>
+<button id="fullscreen" class="round" aria-label="全画面" title="全画面"><svg><use href="#expand"/></svg></button>
+<button id="stop" class="round" aria-label="一時停止" hidden><svg><use href="#pause"/></svg></button>
+</div>
+<button id="back" class="round" aria-label="タイトルに戻る" hidden><svg><use href="#return"/></svg></button>
+<section id="dialog" hidden role="dialog" aria-modal="true" aria-label="メニュー">
+<article id="guide" hidden>
+<header><span>How to Play</span><h2>遊び方</h2></header>
+<p>手前があなた。<b>5点先取</b>で勝利！<br>ボールの落下地点に向かい、2回弾む前に打ち返そう。</p>
+<div class="guide desktop">
+<span><kbd>WASD / 矢印</kbd>移動</span><span><kbd>Space / J</kbd>サーブ・返球</span>
+<span><kbd>Shift</kbd>ローリング</span><span><kbd>K</kbd>ロブを上げる</span>
+<span><kbd>E</kbd>アピール・召喚</span><span><kbd>Esc / P</kbd>一時停止</span></div>
+<div class="guide touch">
+<span>左スティックで移動</span><span>「打つ」でサーブ・返球</span>
+<span>「回転」でローリング</span><span>「ロブ」で高い球を打つ</span>
+<span>「召喚」か「アピール」</span><span>右上の Ⅱ で一時停止</span></div>
+<p>返球は<b>長押し</b>でもOK。左右で打つコースを選べます。<br>高い球が来たら<b>金色の目印</b>へ。落ちる前に打てばスマッシュ！</p>
+<p class="note">魔女のアピールでゴーレムと大樹を交互に召喚。<br>どちらもボールは打ってくれません。</p>
+<button class="plate primary" id="closeGuide"><span>もどる</span></button>
+</article>
+<article id="paused" hidden>
+<header><span>Pause</span><h2>一時停止</h2></header>
+<button class="plate primary" id="resume"><span>試合に戻る</span></button>
+<button class="plate sub" id="instructions"><span>遊び方</span></button>
+<button class="plate sub returnSelect"><span>選手選択へ</span></button>
+<button class="bare home">タイトルへ戻る</button>
+</article>
+<article id="result" hidden>
+<header><span id="resultEn">Victory</span><h2 id="verdict">勝利</h2></header>
+<div id="total"></div><p id="summary"></p>
+<button class="plate primary" id="again"><span>もう一度</span></button>
+<button class="plate sub returnSelect"><span>選手選択へ</span></button>
+<button class="bare home">タイトルへ戻る</button>
+</article>
+</section>
+</main>
+<script src="audio.js"></script>
+<script src="heroes.js"></script>
+<script src="summons.js"></script>
+<script src="court.js"></script>
+<script src="display.js"></script>
+<script src="game.js"></script>
+</body></html>

@@ -1,0 +1,102 @@
+/* Portrait and squarish viewports. Keep all artwork in its original proportions. */
+#game {
+  --safe-top:max(13px,env(safe-area-inset-top));
+  --safe-bottom:max(14px,env(safe-area-inset-bottom));
+  --s:min(2.55vw,1.3dvh);
+  height:100dvh;
+}
+.toolbar,#back {top:var(--safe-top)}
+.round {font-size:clamp(18px,4.8vw,28px)}
+#title {
+  --art:min(100vw,69dvh);
+  --lift:max(var(--safe-top),3dvh);
+  background:linear-gradient(#06427122,#009dff22 44%,#051630 97%),url(assets/land.webp) 59% center/cover;
+}
+/* The two players and the lettering share the same landscape illustration. */
+#title:before,#title:after {
+  content:"";position:absolute;top:calc(var(--lift) + 31%);
+  width:calc(var(--art)*.48);height:calc(var(--art)*1.18);
+  background:url(assets/title.webp) left calc(var(--art)*-.116) top/calc(var(--art)*2.19) auto no-repeat;
+  mask-image:linear-gradient(to right,#000 81%,transparent),linear-gradient(transparent,#000 15%,#000 75%,transparent);
+  mask-composite:intersect;
+}
+#title:after {
+  right:0;background-position:right calc(var(--art)*-.116) top;
+  mask-image:linear-gradient(to left,#000 81%,transparent),linear-gradient(transparent,#000 15%,#000 75%,transparent);
+}
+#cover {background:linear-gradient(transparent 68%,#04193499)}
+#title:before,#title:after {z-index:0}
+#cover,.sparks,#menu {z-index:1}
+#cover:after {
+  content:"";position:absolute;top:calc(var(--lift) + max(37px,6dvh));
+  width:calc(var(--art)*.94);aspect-ratio:360/202;left:50%;transform:translateX(-50%);
+  background:url(assets/title.webp) 48.7% top/227.78% auto;
+  clip-path:polygon(52% 1%,54% 10%,62% 10%,58% 13%,67% 19%,81% 18%,91% 14%,89% 20%,87% 38%,90% 43%,89% 32%,96% 39%,100% 55%,98% 66%,91% 69%,94% 78%,92% 86%,87% 90%,76% 83%,71% 86%,65% 83%,61% 91%,55% 91%,51% 100%,48% 91%,39% 91%,35% 82%,31% 86%,28% 82%,14% 89%,10% 88%,8% 78%,10% 70%,3% 65%,1% 56%,5% 40%,11% 32%,10% 41%,15% 36%,13% 26%,16% 18%,22% 13%,33% 15%,32% 20%,37% 19%,45% 13%,41% 10%,50% 10%);
+}
+#menu {bottom:max(var(--safe-bottom),6dvh);gap:1.65em}
+#menu .plate {font-size:clamp(19px,5.7vw,34px)}
+#menu .plate.sub {font-size:clamp(16px,4.25vw,26px)}
+
+#select {
+  font-size:min(2.45vw,1.3dvh);gap:1.85em;
+  padding:var(--safe-top) 0 var(--safe-bottom);
+}
+#select header span {font-size:1em;letter-spacing:.17em}
+h1 {font-size:2.45em}
+.lineup {
+  display:grid;width:min(93vw,39em);grid-template-columns:1fr 1fr;gap:1.3em;
+}
+.fighter {width:auto;padding:.78em 1.4em 1.15em}
+.fighter canvas {width:100%;height:auto}
+.fighter h4 {font-size:1.95em}
+.fighter p,.stat {font-size:1.12em}
+.pick {width:100%;grid-column:1/-1;grid-row:2;padding:1.28em 1.55em}
+#tabs button {font-size:1.55em}
+.pickHero label {font-size:1.24em}
+#difficulty {font-size:1.3em;margin-top:1em}
+#difficulty button {padding:.45em .8em}
+#play {font-size:2.14em}
+
+article {font-size:clamp(13px,3.62vw,20px);padding:1.48em 1.3em;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1em)}
+article p {text-wrap:pretty}
+article .bare {padding:.5em;margin-top:.8em}
+.guide {font-size:.9em}
+.guide.desktop {grid-template-columns:1fr}
+#match {background:radial-gradient(ellipse at center,#17345266,#06152eeb 80%)}
+#screen {
+  inset:var(--field-top) auto auto 50%;transform:translateX(-50%);
+  width:100%;height:auto;aspect-ratio:16/9;translate:none;
+  box-shadow:0 -2px #eacd7c,0 2px #eacd7c,0 1em 1.5em #03132688;
+}
+#game[data-state=match] {--field-top:calc((100dvh - 56.25vw)*.39)}
+#score {top:calc(var(--field-top)*.63);transform:translate(-50%,-50%);font-size:min(2.5vw,1.7dvh)}
+#prompt,#prompt.won,#prompt.chance {
+  top:calc(var(--field-top) + 56.25vw + 4.8dvh);
+  font-size:clamp(15px,3.85vw,26px);
+}
+#prompt.won {font-size:clamp(20px,5.2vw,32px)}
+#tips {width:90%;white-space:normal;justify-content:center;flex-wrap:wrap;font-size:clamp(12px,2vw,18px)}
+.mobile #pad {
+  --area:calc(100dvh - var(--field-top) - 56.25vw);
+  inset:auto 0 calc(var(--area)*.47) 0;
+  height:24em;transform:translateY(50%);
+  font-size:min(2.18vw,calc(var(--area)/27));
+}
+#joy {left:2.4em;bottom:4.3em}
+[data-ctrl=hit] {right:1.1em}
+[data-ctrl=roll] {right:9.8em}
+[data-ctrl=lob] {right:4em}
+[data-ctrl=special] {right:10.6em;bottom:.4em}
+@media(min-aspect-ratio:3/5) {
+  #title:before,#title:after {top:35%}
+  #prompt,#prompt.chance,#prompt.won {top:calc(var(--field-top) + 56.25vw + 3.5dvh)}
+}
+@media(min-aspect-ratio:4/5) {
+  #title {--art:73dvh}
+  #score {top:calc(var(--field-top)*.5);left:calc(50% - min(16vw,96px));font-size:min(1.55dvh,1.62vw)}
+  #prompt,#prompt.chance,#prompt.won {top:calc(var(--field-top) + 31.5vw)}
+}
+@media(max-width:425px) and (max-height:780px) {
+  h1:before,h1:after {width:1em;margin:0 .22em}
+  #select header {transform:translateX(-1.3em)}
+}
