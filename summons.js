@@ -421,16 +421,18 @@
       sparkle(c,x,y,r*.7,q*2,cream);
     }
   }
-  function draw(ctx,type,x,feetY,height,t,age,dir=1,tilt=.35){
+  function draw(ctx,type,x,feetY,height,t,age,dir=1,tilt=.35,airborne=false){
     if(age<0||height<=0)return;
     const tree=type==='tree';
     tilt=min(.7,max(.1,tilt));
     const paint=tree?(makeTree||=treeArt()):(makeGolem||=golemArt());
     const progress=smooth((age-.18)/.74);
     ctx.save();ctx.translate(round(x),round(feetY));ctx.scale(height/100,height/100);
-    ctx.fillStyle='rgba(42,21,42,'+(.33*progress)+')';
-    ctx.beginPath();ctx.ellipse(0,0,tree?42:32,(tree?23:18)*tilt,0,0,TAU);ctx.fill();
-    circle(ctx,age,tilt);
+    if(!airborne){
+      ctx.fillStyle='rgba(42,21,42,'+(.33*progress)+')';
+      ctx.beginPath();ctx.ellipse(0,0,tree?42:32,(tree?23:18)*tilt,0,0,TAU);ctx.fill();
+      circle(ctx,age,tilt);
+    }
     if(progress>0){
       ctx.save();
       if(progress<1) {

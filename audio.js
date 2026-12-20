@@ -4,7 +4,8 @@
   let ac, master, effects, noise, waves;
   let requested='off', muted=false, live=null, clock=null;
   const position={select:0,court:0}, played=Object.create(null);
-  const cooldown={tick:.055,step:.23,hit:.055,bounce:.07,roll:.11,charge:.25,smash:.19};
+  const cooldown={tick:.055,step:.23,hit:.055,bounce:.07,roll:.11,charge:.25,smash:.19,
+    focus:.26,ready:.18,counter:.18,spring:.18,meteor:.19,fizzle:.19,boing:.13};
   const hz=n=>440*2**((n-69)/12);
   function gain(dst,level=1){
     const g=ac.createGain();g.gain.value=level;g.connect(dst);return g;
@@ -243,6 +244,48 @@
     tone(right,r+.046,'bell',880,.53,.052,.007);
     tone(mid,r+.032,'horn',146.83,.53,.13,.019,.38);
   }
+  // A winding spring rings either with a tight upward flick and an answering
+  // arpeggio, or with a long, wobbly tail when a golem steps on the pad.
+  function coil(t,golem){
+    const {mid,left,right}=effects;
+    const o=ac.createOscillator(),f=o.frequency;
+    o.setPeriodicWave(waves.pipe);
+    f.setValueAtTime(golem?242:371,t);
+    f.exponentialRampToValueAtTime(golem?76:113,t+.045);
+    const rise=golem?.39:.23, pitch=golem?704:880;
+    for(let i=1;i<=20;i++){
+      const u=i/20;
+      const wobble=Math.sin(u*Math.PI*9)*(1-u)*(golem?.65:.23);
+      f.exponentialRampToValueAtTime(pitch*2**(wobble+(u-1)*3),t+.045+rise*u);
+    }
+    f.exponentialRampToValueAtTime(golem?1500:1175,t+rise+.25);
+    o.connect(envelope(mid,t,rise+.33,golem?.164:.206,.004,.54));
+    o.start(t);o.stop(t+rise+.35);
+    tone(mid,t,'triangle',196,.18,.23,.004,0,64);
+    air(right,t+.043,380,2950,rise+.18,.155,.042,.84,.51);
+    if(golem){
+      tone(left,t+.073,'cello',87,.26,.164,.007,0,183);
+      tone(right,t+.44,'bell',1568,.36,.08,.008);
+    }else{
+      [69,74,78,81,86].forEach((n,i)=>
+        tone(i%2?right:left,t+.092+.047*i,'bell',hz(n),.36,.082,.006));
+    }
+  }
+  function meteor(t){
+    const {mid,left,right}=bus(.49);
+    slam(mid,t);
+    tone(mid,t,'lute',535,.113,.351,.002,0,144);
+    air(mid,t,4850,450,.18,.54,.002,.77);
+    // A second, lower impact and a stereo wash follow the falling ball.
+    const fall=t+.104;
+    tone(mid,fall,'sine',107,.58,.47,.01,.38,36);
+    tone(mid,fall,'horn',222,.51,.171,.009,.4,70);
+    air(left,fall-.034,680,4050,.07,.275,.019,1.1,.58);
+    air(right,fall,3740,145,.63,.42,.007,.92,.51);
+    air(left,fall+.025,2630,133,.56,.398,.022,.68,.43);
+    [86,81,78,74].forEach((n,i)=>
+      tone(i%2?right:left,fall+.053*i,'bell',hz(n),.53,.081,.007));
+  }
   function schedule(){
     if(!live||live.name==='clash'||ac.state!=='running')return;
     const now=ac.currentTime;
@@ -333,6 +376,36 @@
         air(left,t,530,3100,.36,.212,.084);
         air(right,t+.095,3240,390,.37,.19,.056);
         tone(mid,t+.215,'triangle',148,.19,.146,.012,0,62);break;
+      case 'focus':
+        // Leave a pocket in the court music for the timing cue.
+        if(live?.name==='court'){
+          const g=live.out.mid.gain;
+          g.cancelScheduledValues(t);
+          g.setTargetAtTime(.16,t,.024);
+          g.setTargetAtTime(.54,t+.68,.136);
+        }
+        tone(mid,t,'sine',184,.62,.285,.014,.4,46);
+        tone(right,t,'pipe',581,.41,.101,.026,.38,147);
+        air(left,t,4050,230,.55,.216,.022,1.9,.4);
+        air(right,t+.069,2140,217,.53,.189,.042,1.2,.4);break;
+      case 'ready':
+        tone(mid,t,'bell',hz(81),.39,.295,.002);
+        tone(mid,t,'sine',hz(69),.24,.116,.004);
+        tone(right,t+.036,'sine',hz(86),.33,.166,.005);
+        tone(left,t+.038,'sine',hz(86)+5,.25,.096,.008);break;
+      case 'counter':
+        tone(mid,t,'triangle',486,.146,.34,.002,0,132);
+        air(mid,t,4190,1100,.143,.293,.002,.7);
+        tone(left,t+.007,'bell',hz(78),.42,.159,.004);
+        tone(right,t+.011,'bell',hz(86),.34,.127,.005);
+        air(right,t+.013,690,3710,.193,.144,.034,.81,.54);break;
+      case 'spring':
+      case 'boing':
+        coil(t,name==='boing');break;
+      case 'fizzle':
+        tone(left,t,'lute',349,.169,.18,.004,0,196);
+        tone(mid,t+.064,'triangle',223,.254,.163,.009,.39,87);
+        air(right,t+.014,2930,327,.28,.156,.019);break;
       case 'summon':
         air(mid,t,236,3290,1.21,.13,.31);
         [50,57,62,65,71,74,81,86].forEach((k,i)=>{
@@ -348,8 +421,10 @@
       case 'charge':
         charge(live?.name==='clash'?live.out:effects,t);break;
       case 'smash':
+      case 'meteor':
         if(live?.name==='clash')live.out.mid.gain.setTargetAtTime(0,t,.005);
-        smash(t);break;
+        if(name==='meteor')meteor(t);else smash(t);
+        break;
       case 'point':
         flourish([74,78,81],.091,.138);break;
       case 'lost':

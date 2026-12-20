@@ -1,7 +1,7 @@
-@font-face{font-family:Ink;src:url(assets/ink.woff);font-weight:400;font-display:swap}
+@font-face{font-family:Ink;src:url(assets/ink.woff?v=7);font-weight:400;font-display:swap}
 @font-face{font-family:Regal;src:url(assets/cinzel.woff2);font-weight:800;font-display:swap}
-@font-face{font-family:Mincho;src:url(assets/serif.woff);font-weight:900;font-display:swap}
-@font-face{font-family:Round;src:url(assets/sans.woff);font-weight:900;font-display:swap}
+@font-face{font-family:Mincho;src:url(assets/serif.woff?v=7);font-weight:900;font-display:swap}
+@font-face{font-family:Round;src:url(assets/sans.woff?v=7);font-weight:900;font-display:swap}
 :root{--night:#0a1d39;--bright:#ffe59c;--white:#fff9df;--line:#ffdc86;--blue:#55ebff;--pink:#ff9081;--pad:max(16px,2vw,env(safe-area-inset-right))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#081626;color:var(--white);margin:0;overflow:hidden;font:900 16px Round,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -138,3 +138,13 @@ article .bare{font-size:.93em;margin-top:1.2em;border-bottom:1px solid}
 #game:has(#hud.clash) .toolbar{opacity:0;pointer-events:none}
 .toolbar{transition:opacity .2s}
 #total .face{height:1.7em}
+#hud.guard{transition:none}
+#hud.guard #prompt{color:#8bffff;border-image:linear-gradient(90deg,transparent,#47d3ff 15% 85%,transparent) 1;padding-inline:1.85em}
+#hud.lit #prompt{color:#ffdf67;border-image:linear-gradient(90deg,transparent,#ffd753 15% 85%,transparent) 1}
+#hud.guard [data-ctrl=special]{background:linear-gradient(#164773,#091837);border-color:var(--blue)}
+#hud.lit [data-ctrl=special],#hud.lit #appeal{color:#2f1335;background:linear-gradient(#fffecc,#ffbd31);text-shadow:none;box-shadow:0 0 1em #ffcc3c,inset 0 0 .6em #fff}
+#hud.lit #appeal{outline:.3em solid #ffda70}
+#hud.guard #appeal i{background:var(--blue)}
+@media(min-aspect-ratio:1201/1000){
+  #hud.guard #prompt{top:7%;left:17%;font-size:1.6em}
+}

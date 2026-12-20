@@ -7,7 +7,7 @@
 <title>SMASH FABLE ｜ スマッシュ・フェイブル</title>
 <meta name="description" content="ロブを追い、空へ跳べ。8人の冒険者たちが挑む、魔法とラケットのファンタジーテニス。">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="portrait.css?v=4" media="(max-aspect-ratio: 6/5)">
 <link rel="preload" href="assets/title.webp" as="image">
 <link rel="preload" href="assets/lineup.webp" as="image">
@@ -72,13 +72,14 @@
 <div class="guide desktop">
 <span><kbd>WASD / 矢印</kbd>移動</span><span><kbd>Space / J</kbd>サーブ・返球</span>
 <span><kbd>Shift</kbd>ローリング</span><span><kbd>K</kbd>ロブを上げる</span>
-<span><kbd>E</kbd>アピール・召喚</span><span><kbd>Esc / P</kbd>一時停止</span></div>
+<span><kbd>E</kbd>反撃・アピール・召喚</span><span><kbd>Esc / P</kbd>一時停止</span></div>
 <div class="guide touch">
 <span>左スティックで移動</span><span>「打つ」でサーブ・返球</span>
 <span>「回転」でローリング</span><span>「ロブ」で高い球を打つ</span>
-<span>「召喚」か「アピール」</span><span>右上の Ⅱ で一時停止</span></div>
+<span>「召喚」「アピール」「反撃」</span><span>右上の一時停止ボタン</span></div>
 <p>返球は<b>長押し</b>でもOK。左右で打つコースを選べます。<br>高い球が来たら<b>金色の目印</b>へ。落ちる前に打てばスマッシュ！</p>
-<p class="note">魔女のアピールでゴーレムと大樹を交互に召喚。<br>どちらもボールは打ってくれません。</p>
+<p>相手のスマッシュで時間がスローに。<b>青い輪</b>へ移動！<br>輪が金色に光ったら<b>「反撃」か E</b>。各選手、1ラリーに1回。<br>方向を入れずに回転すると、着弾点へ飛び込んで返球できます。</p>
+<p class="note">反撃の練習は最初のサーブからロブを長押し。<br>相手のスマッシュ演出が始まったら離してください。<br>ルナは召喚でゴーレムと大樹を呼び、反撃でメテオを放ちます。</p>
 <button class="plate primary" id="closeGuide"><span>もどる</span></button>
 </article>
 <article id="paused" hidden>
@@ -97,12 +98,14 @@
 </article>
 </section>
 </main>
-<script src="audio.js?v=2"></script>
+<script src="audio.js?v=7"></script>
 <script src="heroes.js?v=6"></script>
-<script src="summons.js"></script>
+<script src="summons.js?v=7"></script>
 <script src="court.js"></script>
-<script src="finish.js?v=5"></script>
-<script src="display.js?v=3"></script>
+<script src="arcana.js?v=7"></script>
+<script src="meteor.js?v=7"></script>
+<script src="finish.js?v=7"></script>
+<script src="display.js?v=7"></script>
 <script src="lineup.js"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=7"></script>
 </body></html>

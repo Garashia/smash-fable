@@ -4,7 +4,6 @@
 window.createFinisher=function(c,{image,mix,unit,smooth,oval,star,poly,glow,tennisBall}){
 const {min,max,sin,cos,abs,hypot,atan2,PI}=Math, TAU=PI*2;
 const atlas=[image('finish0'),image('finish1')],sky=image('tempest');
-const ready=Promise.all([...atlas.map(a=>a.decode()),sky.decode()]);
 document.fonts?.load('400 96px Ink','星降りの魔球').catch(()=>{});
 const palettes=[
  ['#9950ff','#e593ff','#ffe8aa'],['#1460ff','#4addff','#ffef94'],
@@ -12,6 +11,9 @@ const palettes=[
  ['#0377ba','#36eaff','#f0ffee'],['#ca053c','#ff176c','#ffb451'],
  ['#ea5b04','#ffb70c','#fff990'],['#3732e8','#35b1ff','#91fffa']
 ];
+const meteor=createMeteor(c,{image,unit,mix,smooth,star,oval,poly,glow,tennisBall,
+  sweep,shatter,comet,halo,palettes});
+const ready=Promise.all([...atlas.map(a=>a.decode()),sky.decode(),meteor.ready]);
 const hash=i=>{const n=sin(i*15.52+8.71)*6371;return n-Math.floor(n)};
 const dot=(x,y,r,col)=>oval(x,y,r,r,col);
 const line=(x,y,X,Y,w,col)=>{
@@ -136,8 +138,8 @@ function rush(t,x,y,colors){
   }
   c.restore();
 }
-function signature(p,t,v,colors){
-  const {id,move}=p.hero;
+function signature(p,t,v,colors,counterName){
+  const {id}=p.hero,move=counterName||p.hero.move;
   const [dark,hot,light]=colors;
   const slide=(1-v)*845;
   c.save();c.translate(slide,0);
@@ -166,6 +168,12 @@ function signature(p,t,v,colors){
   c.restore();
   c.translate(917,563);if(p.i)c.scale(-1,1);
   c.rotate(-.115);c.transform(1,0,-.135,1,0,0);
+  if(counterName){
+    c.font='800 36px Regal,serif';c.textAlign='center';c.textBaseline='middle';
+    c.strokeStyle='#170727';c.lineWidth=9;c.strokeText('C O U N T E R',0,-101);
+    c.fillStyle=light;c.fillText('C O U N T E R',0,-101);
+    for(const i of [-1,1])star(i*164,-101,15,hot);
+  }
   const w=move.length>5?655:move.length>4?575:521;
   for(let i=0;i<25;i++){
     const y=113*hash(i*57)-53,x=70*hash(i*31);
@@ -288,10 +296,12 @@ function groundHit(v,proj){
 }
 function camera(S){
   if(!S.clash)return {f:0,skyMix:0};
+  if(S.clash.meteor)return meteor.camera(S);
   const t=S.modeTime,{end}=S.clash.timing;
   return {f:smooth(0,.405,t)*(1-smooth(1.32,end,t)),skyMix:smooth(.16,.385,t)*(1-smooth(1.295,1.58,t))};
 }
 function render(S,proj,view){
+  if(S.clash.meteor)return meteor.render(S,proj,view);
   const {f,skyMix}=view;
   const {p,timing,origin}=S.clash, {contact,release,end}=timing;
   const t=S.modeTime,d=p.dir,id=p.hero.id,b=S.ball,colors=palettes[id];
@@ -386,13 +396,13 @@ function render(S,proj,view){
   tennisBall(X,Y,R,colors[2],true);
   c.restore();
   const v=smooth(.203,.355,t)*(1-smooth(.765,.923,t));
-  if(v>0)signature(p,t,v,colors);
+  if(v>0)signature(p,t,v,colors,S.clash.name);
   c.restore();
 }
 function liveTrail(S,proj,pt,r){
   if(!S.trail.length)return;
   const p=S.ps[S.ball.owner],tail=S.trail[S.trail.length-1],a=proj(tail.x,tail.z,tail.h);
-  comet(pt.x,pt.y,a.x,a.y,r*1.36,palettes[p.hero.id],S.time,p.hero.id);
+  comet(pt.x,pt.y,a.x,a.y,r*1.36,S.ball.meteor?['#e72820','#ff8525','#fff4a8']:palettes[p.hero.id],S.time,p.hero.id);
 }
 return {ready,camera,render,groundHit,liveTrail};
 };
