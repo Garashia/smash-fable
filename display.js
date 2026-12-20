@@ -144,7 +144,7 @@ function fighter(S,p,proj,f){
   c.restore();
   if(!p.i&&S.mode!=='serve'){
     c.save();c.globalAlpha=1-f;
-    const Y=feet-h-14+sin(S.time*4)*3;
+    const Y=feet-h*1.11-14+sin(S.time*4)*3;
     poly('#142543',x-14,Y-10,x+14,Y-10,x,Y+6);
     poly('#55efff',x-10,Y-8,x+10,Y-8,x,Y+2);
     c.restore();

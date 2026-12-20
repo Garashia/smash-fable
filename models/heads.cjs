@@ -6,7 +6,7 @@ module.exports = function buildHead(T, id, obj) {
     V = (...v) => new T.Vector3(...v);
   const root = new T.Group();
   obj.getObjectByName('head').add(root);
-  root.scale.setScalar(0.001);
+  root.scale.set(0.001075, 0.00116, 0.001065);
   const paints = new Map(),
     gold = 0xffbe38,
     light = 0xffec8a,
@@ -157,8 +157,8 @@ module.exports = function buildHead(T, id, obj) {
     }
     function eye(s) {
       const iris = [0x8327d5, 0x0476df, 0x4aaf12, 0xa64410, 0x0a9091][id];
-      const ey = 113,
-        H = lady ? 1.1 : id === 3 ? 0.78 : 0.935;
+      const ey = 116,
+        H = lady ? 1.24 : id === 3 ? 0.95 : 1.1;
       const z = (x) => 161 - 39 * pow(x * 0.01, 2);
       function p(x, y, extra = 0) {
         return [x * s, ey + y * H, z(x) + extra];
@@ -199,7 +199,7 @@ module.exports = function buildHead(T, id, obj) {
       ball(0x110a2c, 54 * s, ey + 2 * H, z(54) + 11, 23, 25 * H, 7, 0, true).rotation.y = s * 0.39;
       ball(iris, 54 * s, ey - 3 * H, z(54) + 15, 18, 19 * H, 8, 0, true).rotation.y = s * 0.39;
       ball(0x190e29, 54 * s, ey + 6 * H, z(54) + 19, 9, 12 * H, 5, 0, true);
-      ball(0xffffff, 46 * s, ey + 11 * H, z(46) + 23, 7, 7, 4, 0, true);
+      ball(0xffffff, 46 * s, ey + 11 * H, z(46) + 23, 9, 9, 5, 0, true);
       const brow = id === 3 ? 13 : 6;
       lock(hd, hd, [
         [14 * s, ey + 34 * H, z(14) + 8, 3],
@@ -253,13 +253,13 @@ module.exports = function buildHead(T, id, obj) {
       if (id === 2) ball(0xff6462, 0, 21, 149, 19, 7, 3, 0, true);
     } else
       chain(
-        0x943837,
+        0x7e2636,
         [
           [-24, 40, 151],
           [0, 36, 154],
           [31, 45, 150],
         ],
-        4,
+        6,
         true,
       );
   }

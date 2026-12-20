@@ -16,7 +16,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-l
 #game{isolation:isolate;--s:min(1vw,1.78vh);font-size:var(--s)}
 #backdrop{background:linear-gradient(#03173344,#0719333d 42%,#03133091),url(assets/land.webp) center/cover;filter:saturate(.89)}
 #title{background:#0c3855}
-#cover{background:url(assets/title.webp) center top/100% 100% no-repeat}
+#cover{background:url(assets/title.webp) center top/cover no-repeat}
 .sparks{pointer-events:none;overflow:hidden}
 .sparks i{width:var(--size);height:var(--size);position:absolute;opacity:0;animation:glint 4.6s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff7a7)}
 .sparks svg{width:100%;height:100%}
@@ -48,7 +48,7 @@ h1:after,h2:after{transform:scaleX(-1)}
 .fighter{width:21.4em;padding:1.1em 1.55em 1.6em}
 .foe{--tone:var(--pink)}
 .fighter h3{font:800 1.23em Regal,sans-serif;letter-spacing:.14em;color:var(--tone);margin:.05em 0}
-.fighter canvas{width:100%;height:12.2em;display:block;margin:.1em auto}
+.fighter canvas{width:100%;height:auto;aspect-ratio:400/264;display:block;margin:.1em auto}
 .fighter h4{font:900 2.17em Mincho;margin:0;letter-spacing:.08em}
 .fighter p{font-size:1.04em;color:var(--bright);margin:.08em 0 .68em}
 .stat{display:flex;align-items:center;justify-content:space-between;font-size:1.04em;margin-top:.39em}
@@ -84,7 +84,7 @@ kbd{font:900 .9em Round,sans-serif;min-width:2em;text-align:center;background:#f
 article .plate,article .plate.sub{margin:1em auto 0;font-size:1.2em;min-width:13em}
 article .bare{font-size:.93em;margin-top:1.2em;border-bottom:1px solid}
 #total{display:flex;align-items:center;justify-content:center;gap:.5em;font:800 2.65em Regal;margin:.4em auto .14em}
-#total .face{width:1.7em;aspect-ratio:1;border:2px solid var(--bright);border-radius:50%}
+#total .face{flex:none;width:1.7em;aspect-ratio:1;border:2px solid var(--bright);border-radius:50%}
 #total .face:last-child{transform:scaleX(-1)}
 @media(max-height:540px){article{font-size:clamp(11px,2.8vh,16px);padding:1em 1.75em}article p{margin:.52em 0;line-height:1.45}.guide{gap:.38em;padding:.54em 0}article .plate,article .plate.sub{margin-top:.61em}}
 /* Score, cues and controllers */
@@ -92,7 +92,7 @@ article .bare{font-size:.93em;margin-top:1.2em;border-bottom:1px solid}
 #hud.clash{opacity:0}
 #score,#prompt,#tips{position:absolute;left:50%;white-space:nowrap;text-shadow:0 2px 2px #051834}
 #score{top:1.44em;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;height:4.8em;gap:.82em;background:linear-gradient(#2a4963,#0a2141 52%,#07172d);border:.16em solid #ffdd80;border-radius:3em;padding:0 .15em;box-shadow:0 0 0 .15em #231832,0 .32em .5em #0006,inset 0 0 0 .15em #19304a}
-#score .face{width:4.35em;height:4.35em;border:.15em solid var(--blue);border-radius:50%}
+#score .face{flex:none;width:4.35em;height:4.35em;border:.15em solid var(--blue);border-radius:50%}
 #score .face:last-child{transform:scaleX(-1);border-color:var(--pink)}
 #score div{min-width:4.5em;font-size:1.36em;line-height:1.25}
 #score small{display:block;font:800 .74em Regal;letter-spacing:.09em;color:var(--blue)}
@@ -100,7 +100,7 @@ article .bare{font-size:.93em;margin-top:1.2em;border-bottom:1px solid}
 #score div:nth-last-child(2) small{color:var(--pink)}
 #score b{font:800 2.85em Regal;min-width:1em;text-align:center}
 #score strong{font-size:1.65em;color:var(--line)}
-#prompt{top:56%;translate:-50% -50%;font:900 1.55em Mincho,serif;padding:.26em 2.9em .34em;letter-spacing:.06em;background:linear-gradient(90deg,transparent,#07182df2 18% 82%,transparent);border-block:.06em solid;border-image:linear-gradient(90deg,transparent,#ffca50 22%,#ffefa9 50%,#ffca50 78%,transparent) 1}
+#prompt{top:54%;translate:-50% -50%;font:900 1.55em Mincho,serif;padding:.26em 2.9em .34em;letter-spacing:.06em;background:linear-gradient(90deg,transparent,#07182df2 18% 82%,transparent);border-block:.06em solid;border-image:linear-gradient(90deg,transparent,#ffca50 22%,#ffefa9 50%,#ffca50 78%,transparent) 1}
 #prompt.chance{top:19%;color:#ffdc5b}
 #prompt.won{top:50%;font-size:2.55em}
 #tips{bottom:1.38em;transform:translateX(-50%);background:#061930e8;border:.09em solid #f7dd90db;border-radius:.54em;box-shadow:0 .22em .4em #010a19a1;display:flex;gap:1.62em;padding:.56em 1.22em .64em;font-size:1.16em}
@@ -119,18 +119,17 @@ article .bare{font-size:.93em;margin-top:1.2em;border-bottom:1px solid}
 [data-ctrl=roll]{bottom:5.65em;right:10.3em}
 [data-ctrl=special]{bottom:.55em;right:12em;background:#432368cf}
 [data-ctrl].cool{filter:saturate(.3);opacity:.5}
-@media(min-aspect-ratio:2/1){
-  #title{background:linear-gradient(#06213f77,#06213fdd),url(assets/land.webp) center / cover}#cover{width:187vh;left:50%;translate:-50% 0;box-shadow:0 0 4em #04213c}
-  #screen{width:min(100%,205vh);left:50%;translate:-50% 0;box-shadow:0 0 5em #081429}
-  #match{backdrop-filter:brightness(.42) blur(6px)}
+@media(min-aspect-ratio:16/9){
+  #title{background:linear-gradient(#06213f77,#06213fdd),url(assets/land.webp) center / cover}#cover{width:177.77778vh;left:50%;translate:-50% 0;box-shadow:0 0 4em #04213c}
 }
 @media(max-aspect-ratio:3/2) and (min-aspect-ratio:6/5){
   #cover{background-size:auto 100%}
-  #screen{height:67vw;top:50%;translate:0 -50%}
-  #match{backdrop-filter:brightness(.42) blur(6px)}
   #tips{bottom:.65em}
 }
 
+/* Keep the 1280×720 court and character art in the same proportions on every display. */
+#screen{width:min(100%,177.77778vh);width:min(100%,177.77778dvh);height:auto;aspect-ratio:16/9;margin:auto;box-shadow:0 0 5em #081429}
+#game[data-state=match] #backdrop{filter:brightness(.42) blur(6px);transform:scale(1.05)}
 @media(min-aspect-ratio:1201/1000){
   #prompt.chance{top:6.9%;left:16%;font-size:1.55em;padding-inline:2em}
 }

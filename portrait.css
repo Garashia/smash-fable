@@ -65,7 +65,7 @@ article .bare {padding:.5em;margin-top:.8em}
 #match {background:radial-gradient(ellipse at center,#17345266,#06152eeb 80%)}
 #screen {
   inset:var(--field-top) auto auto 50%;transform:translateX(-50%);
-  width:100%;height:auto;aspect-ratio:16/9;translate:none;
+  width:100%;height:auto;aspect-ratio:16/9;translate:none;margin:0;
   box-shadow:0 -2px #eacd7c,0 2px #eacd7c,0 1em 1.5em #03132688;
 }
 #game[data-state=match] {--field-top:calc((100dvh - 56.25vw)*.39)}

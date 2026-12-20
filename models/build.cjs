@@ -27,10 +27,10 @@ globalThis.createImageBitmap = async (blob) => {
 };
 const TAU = Math.PI * 2,
   ang = (a) => (a * TAU) / 360;
-const w = 490,
-  h = 490,
-  x0 = 245,
-  y0 = 345;
+const w = 758,
+  h = 764,
+  x0 = 379,
+  y0 = 543;
 let unit = 62;
 let T, loader;
 const { max, min, round, abs, ceil, floor } = Math;
@@ -120,7 +120,7 @@ async function model(id) {
     b('hips').position.y += 0.371;
     b('spine').position.set(0, 0.16, 0);
     b('chest').position.set(0, 0.32, 0);
-    b('head').position.set(0, 0.269, 0);
+    b('head').position.set(0, 0.289, 0.008);
     for (const s of ['l', 'r']) {
       let sign = s === 'l' ? 1 : -1;
       b('upperarm' + s).position.set(sign * 0.199, 0.134, 0);
@@ -368,7 +368,7 @@ function position(m, dir, pose, u) {
     world('hips', euler(tilt * 0.24, tw * 0.53, roll * 0.28));
     world('spine', euler(tilt * 0.63, tw * 0.81, roll * 0.68));
     world('chest', euler(tilt, tw, roll));
-    world('head', euler(look, tw * 0.29 - 7 * sq, roll * 0.46));
+    world('head', euler(look < 0 ? look * 0.39 : look * 0.72, tw * 0.29 - 7 * sq, roll * 0.46));
     const [a, b, r, r1, r2, rx] = curve(
       [
         [0, -168, -244, -292, -0.59, -0.49, -0.68],
@@ -627,7 +627,8 @@ async function exportAtlas(id) {
     for (const [pose, [_clip, len]] of Object.entries(poses))
       for (let i = 0; i < len; i++) {
         unit = 62;
-        if (d === 2 && pose === 'smash') unit = 104;
+        if (d === 0 && pose === 'idle') unit = 108;
+        if (d === 2 && pose === 'smash') unit = 155;
         if (d === 2 && (pose === 'idle' || pose === 'swing')) unit = 74;
         const p = i / (len - (ranges[pose][2] ? 0 : 1));
         const f = draw(m, d, pose, p);

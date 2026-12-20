@@ -9,7 +9,7 @@
   const frames=__frames__;
   const images=heights.map((_,id)=>{
     const image=new Image();
-    image.src='assets/hero'+id+'.webp?v=2';
+    image.src='assets/hero'+id+'.webp?v=3';
     return image;
   });
   const ready=Promise.all(images.map(image=>image.decode()));
@@ -25,7 +25,7 @@
     const [u,v,w,h,ox,oy,,,sourceHeight]=select(id,pose,phase,dir);
     const scale=height/sourceHeight;
     const smooth=ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled=false;
+    ctx.imageSmoothingEnabled=scale<1 || (dir==='right' && pose==='smash' && scale<1.2);
     ctx.drawImage(img,u,v,w,h,Math.round(x+ox*scale),Math.round(feetY+oy*scale),Math.round(w*scale),Math.round(h*scale));
     ctx.imageSmoothingEnabled=smooth;
   }

@@ -95,7 +95,7 @@ function fillRoster(){
 function drawRoster(){
   for(let i=0;i<2;i++){
     const c=$('player'+i).querySelector('canvas').getContext('2d');
-    c.clearRect(0,0,400,264);c.save();c.translate(200,231);if(i)c.scale(-1,1);
+    c.clearRect(0,0,400,264);c.save();c.translate(200,242);if(i)c.scale(-1,1);
     const color=cast[chosen[i]].color;
     c.fillStyle='#061a30';c.strokeStyle=color;c.lineWidth=2;
     c.beginPath();c.ellipse(0,0,139,19,0,0,7);c.fill();c.stroke();

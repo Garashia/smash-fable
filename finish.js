@@ -145,9 +145,13 @@ function signature(p,t,v,colors){
   // Diagonal ink cut, mirrored artwork for the opponent.
   c.save();c.beginPath();c.moveTo(X,-2);c.lineTo(1295,-2);c.lineTo(1295,722);c.lineTo(X-tilt,722);c.closePath();c.clip();
   const img=atlas[id>>2],s=img.width*.5,u=img.height*.5;
-  const sz=784;
-  c.save();c.translate(1880,0);c.scale(-1,1);c.drawImage(img,(id%2)*s+2,((id>>1)%2)*u+2,s-4,u-4,528-(t-.35)*38,-32,sz,sz);c.restore();
-  const shade=c.createLinearGradient(0,371,36,716);
+  const sz=784,sx=(id%2)*s+2,sy=((id>>1)%2)*u+2;
+  // Keep the face inside the diagonal. Reflect the edge into the lower corner.
+  c.save();c.translate(644+(t-.35)*38,0);
+  c.drawImage(img,sx,sy,s-4,u-4,-sz,-32,sz+1,sz);
+  c.scale(-1,1);c.drawImage(img,sx,sy,s-4,u-4,-sz,-32,sz,sz);
+  c.restore();
+  const shade=c.createLinearGradient(0,371,0,716);
   shade.addColorStop(0,'#04072900');shade.addColorStop(.7,'#0605239e');shade.addColorStop(1,'#030620de');
   c.fillStyle=shade;c.fillRect(468,354,835,373);
   c.restore();
